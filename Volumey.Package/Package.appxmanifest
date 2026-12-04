@@ -36,6 +36,7 @@
         <Resource Language="hi"/>
         <Resource Language="tr"/>
         <Resource Language="uk"/>
+        <Resource Language="pl"/>
     </Resources>
     <Applications>
         <Application Id="App"

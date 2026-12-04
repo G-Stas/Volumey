@@ -25,7 +25,8 @@ public sealed class TranslationSource : INotifyPropertyChanged
 		new CultureInfo("hi").NativeName,
 		new CultureInfo("tr").NativeName,
 		//the language alone, like the others ("українська", not "українська (Україна)")
-		new CultureInfo("uk").NativeName
+		new CultureInfo("uk").NativeName,
+		new CultureInfo("pl").NativeName
 	};
 
 	private static readonly Dictionary<string, string> CultureDictionary = new Dictionary<string, string>
@@ -36,12 +37,13 @@ public sealed class TranslationSource : INotifyPropertyChanged
 		{Languages[3], "it"},
 		{Languages[4], "fr"},
 		{Languages[5], "es"},
-			{Languages[6], "pt"},
+		{Languages[6], "pt"},
 		{Languages[7], "ja"},
 		{Languages[8], "zh"},
 		{Languages[9], "hi"},
 		{Languages[10], "tr"},
-		{Languages[11], "uk-ua"}
+		{Languages[11], "uk-ua"},
+		{Languages[12], "pl"}
 	};
 
 	private static readonly TranslationSource instance = new TranslationSource();
