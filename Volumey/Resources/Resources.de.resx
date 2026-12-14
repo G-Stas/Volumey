@@ -289,6 +289,9 @@
   <data name="MixerPage_AppVolumes" xml:space="preserve">
     <value>App-Lautstärken</value>
   </data>
+  <data name="MixerPage_WheelStep" xml:space="preserve">
+    <value>Lautstärkeschritt pro Mausradrastung</value>
+  </data>
   <data name="MixerPage_VolumeLimit" xml:space="preserve">
     <value>Apps leiser stellen, die mit voller Lautstärke starten</value>
   </data>

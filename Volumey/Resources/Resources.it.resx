@@ -289,6 +289,9 @@
   <data name="MixerPage_AppVolumes" xml:space="preserve">
     <value>Volume delle app</value>
   </data>
+  <data name="MixerPage_WheelStep" xml:space="preserve">
+    <value>Variazione del volume per scatto della rotellina</value>
+  </data>
   <data name="MixerPage_VolumeLimit" xml:space="preserve">
     <value>Abbassa le app che si avviano al volume massimo</value>
   </data>

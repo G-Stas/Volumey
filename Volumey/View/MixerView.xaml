@@ -9,6 +9,7 @@
              xmlns:lc="clr-namespace:Volumey.Localization"
              xmlns:controls="clr-namespace:Volumey.Controls"
              mc:Ignorable="d"
+             controls:VolumeSlider.WheelStep="{Binding Window.MixerWheelStep}"
              controls:VolumeSlider.ShowsLevel="{Binding Meters.ShowLevels}">
     <UserControl.Resources>
         <converters:DeviceViewPositionToDockConverter x:Key="DeviceViewPositionConverter"/>
