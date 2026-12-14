@@ -348,6 +348,9 @@
   <data name="MixerPage_AppVolumes" xml:space="preserve">
     <value>App volumes</value>
   </data>
+  <data name="MixerPage_WheelStep" xml:space="preserve">
+    <value>Volume step per wheel notch</value>
+  </data>
   <data name="MixerPage_VolumeLimit" xml:space="preserve">
     <value>Lower apps that start at full volume</value>
   </data>

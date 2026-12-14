@@ -32,6 +32,7 @@ public sealed class WindowSettings : SettingsSection
 	public bool DeviceViewAtTheBottom { get; set; }
 	/// <summary>The mixer's output device picker; without it the mixer shows the default device</summary>
 	public bool ShowDevicePicker { get; set; } = true;
+	public int MixerWheelStep { get; set; } = 1;
 	public TrayIconKind TrayIcon { get; set; }
 	/// <summary>Files written before <see cref="TrayIcon"/> had this switch; it is read once and never written back</summary>
 	[JsonProperty("DisplayDeviceIconAtTray")]

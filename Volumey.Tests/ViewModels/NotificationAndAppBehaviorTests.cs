@@ -402,6 +402,19 @@ public class NotificationAndAppBehaviorTests : ViewModelTestBase
 	}
 
 	[TestMethod]
+	public void MixerWheelStepIsSavedSeparatelyFromTheHotkeyStep()
+	{
+		Settings.General.VolumeStep = 3;
+		var vm = CreateAppBehavior();
+		Assert.AreEqual(1, vm.MixerWheelStep);
+
+		vm.MixerWheelStep = 5;
+		Assert.AreEqual(5, Settings.Window.MixerWheelStep);
+		Assert.AreEqual(5, CreateAppBehavior().MixerWheelStep);
+		Assert.AreEqual(3, Settings.General.VolumeStep);
+	}
+
+	[TestMethod]
 	public void WindowOptionsAreSaved() // U7
 	{
 		var vm = CreateAppBehavior();

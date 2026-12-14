@@ -289,6 +289,9 @@
   <data name="MixerPage_AppVolumes" xml:space="preserve">
     <value>Uygulama ses düzeyleri</value>
   </data>
+  <data name="MixerPage_WheelStep" xml:space="preserve">
+    <value>Fare tekerleği ses düzeyi adımı</value>
+  </data>
   <data name="MixerPage_VolumeLimit" xml:space="preserve">
     <value>Tam seste başlayan uygulamaların sesini kıs</value>
   </data>

@@ -134,6 +134,24 @@
             </ui:CardControl>
 
             <TextBlock Text="{lc:Localization MixerPage_AppVolumes}" Style="{StaticResource SectionHeader}" />
+            <ui:CardControl Icon="{ui:SymbolIcon Options24}" Header="{lc:Localization MixerPage_WheelStep}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:NumberBox Width="140"
+                                  Minimum="1"
+                                  Maximum="100"
+                                  SmallChange="1"
+                                  LargeChange="5"
+                                  MaxDecimalPlaces="0"
+                                  SpinButtonPlacementMode="Inline"
+                                  ClearButtonEnabled="False"
+                                  Value="{Binding Window.MixerWheelStep, UpdateSourceTrigger=PropertyChanged}"
+                                  controls:DigitsOnly.IsEnabled="True"
+                                  controls:NumberBoxCommit.IsEnabled="True"
+                                  AutomationProperties.Name="{lc:Localization MixerPage_WheelStep}"
+                                  AutomationProperties.AutomationId="MixerWheelStepBox" />
+                    <TextBlock Text="%" Margin="8 0 0 0" VerticalAlignment="Center" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </ui:CardControl>
             <ui:CardControl Icon="{ui:SymbolIcon Speaker124}" DataContext="{Binding VolumeLimit}">
                 <ui:CardControl.Header>
                     <StackPanel>
