@@ -289,6 +289,9 @@
   <data name="MixerPage_AppVolumes" xml:space="preserve">
     <value>Гучність програм</value>
   </data>
+  <data name="MixerPage_WheelStep" xml:space="preserve">
+    <value>Крок гучності під час прокручування коліщатка миші</value>
+  </data>
   <data name="MixerPage_VolumeLimit" xml:space="preserve">
     <value>Зменшувати гучність програм, що запускаються на повну</value>
   </data>

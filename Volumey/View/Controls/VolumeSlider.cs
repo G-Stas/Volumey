@@ -72,6 +72,15 @@ public sealed class VolumeSlider : Slider
 	public static bool GetShowsLevel(UIElement element)
 		=> (bool)element.GetValue(ShowsLevelProperty);
 
+	/// <summary>Wheel step inherited from the mixer. Other sliders keep using their own SmallChange.</summary>
+	public static readonly DependencyProperty WheelStepProperty
+		= DependencyProperty.RegisterAttached("WheelStep", typeof(int?), typeof(VolumeSlider),
+			new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
+	public static void SetWheelStep(UIElement element, int? value) => element.SetValue(WheelStepProperty, value);
+
+	public static int? GetWheelStep(UIElement element) => (int?)element.GetValue(WheelStepProperty);
+
 	protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
 	{
 		base.OnPreviewMouseLeftButtonDown(e);
@@ -116,7 +125,7 @@ public sealed class VolumeSlider : Slider
 	{
 		if(sender is Slider slider && slider.GetValue(EnableMouseWheelProperty) is true)
 		{
-			var difference = slider.SmallChange;
+			var difference = GetWheelStep(slider) ?? slider.SmallChange;
 			var currentValue = slider.Value;
 			var newValue = ConstrainToRange(slider, e.Delta > 0 ? currentValue + difference : currentValue - difference);
 			slider.SetCurrentValue(ValueProperty, newValue);
