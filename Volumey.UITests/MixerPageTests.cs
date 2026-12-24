@@ -115,6 +115,23 @@ public class MixerPageTests : UiTest
 	}
 
 	[TestMethod]
+	public void ClearingTheMixerWheelStepRestoresThePreviousValueAndKeepsSaving()
+	{
+		const string id = "MixerWheelStepBox";
+		OpenPage(new JsonObject { ["Window"] = new JsonObject { ["MixerWheelStep"] = 5 } });
+		var box = Settings.Find(id);
+		box.Focus();
+		box.Patterns.Value.Pattern.SetValue("");
+		Assert.AreEqual("", Settings.Number(id));
+		Settings.LeaveBox();
+
+		Assert.AreEqual("5", Settings.Number(id));
+		Assert.AreEqual(5, App.ReadSettings()["Window"]?["MixerWheelStep"]?.GetValue<int>());
+		Settings.TypeNumber(id, 10);
+		App.WaitForSettings(s => s["Window"]?["MixerWheelStep"]?.GetValue<int>() == 10, "10 saved after clearing the box");
+	}
+
+	[TestMethod]
 	[TestCategory("Audio")]
 	public void TheVolumeLimitLowersANewApp()
 	{
