@@ -123,6 +123,8 @@ public sealed class DeviceProvider : IDeviceProvider, INotifyPropertyChanged
 			device.Disabled += OnDeviceDisabled;
 			device.Invalidated += OnDeviceInvalidated;
 			ActiveDevices.Add(device);
+			if(device.MasterOnly)
+				RetrySessions(device);
 			if(device.CompareId(defaultDeviceId))
 				newDefault = device;
 		}
@@ -348,6 +350,8 @@ public sealed class DeviceProvider : IDeviceProvider, INotifyPropertyChanged
 			//built off the UI thread: Windows may have reconfigured it before anyone listened (a second rebuild of it ends at once)
 			if(newDevice.WasInvalidated)
 				OnDeviceInvalidated(newDevice);
+			else if(newDevice.MasterOnly)
+				RetrySessions(newDevice);
 
 			if(NoOutputDevices)
 			{
@@ -397,19 +401,28 @@ public sealed class DeviceProvider : IDeviceProvider, INotifyPropertyChanged
 	private void OnDeviceInvalidated(OutputDeviceModel invalid)
 		=> RebuildAsync(invalid).Forget(Logger, "Failed to rebuild a reconfigured device");
 
+	private void RetrySessions(OutputDeviceModel device)
+		=> RebuildAsync(device, sessionsOnly: true).Forget(Logger, "Failed to recover the device's sessions");
+
 	/// <summary>
 	/// Builds the new model on the thread pool: reading a device and its apps takes Windows calls per app (and seconds for a busy
 	/// Bluetooth device), which would freeze the UI. Only the swap runs on the UI thread, the only one that changes <see cref="ActiveDevices"/>.
 	/// Tried until it works, the old model is removed (the device was disabled) or the app exits.
 	/// </summary>
-	private async Task RebuildAsync(OutputDeviceModel invalid)
+	private async Task RebuildAsync(OutputDeviceModel invalid, bool sessionsOnly = false)
 	{
 		for(int attempt = 0; ; attempt++)
 		{
 			await Task.Delay(RebuildDelay(attempt)).ConfigureAwait(false);
-			if(disposed)
+			//A format change starts its own rebuild with fresh endpoint controls.
+			if(disposed || invalid.IsDisposed || (sessionsOnly && invalid.WasInvalidated))
 				return;
 			var fresh = BuildDeviceModel(invalid.Id);
+			if(sessionsOnly && fresh?.MasterOnly == true)
+			{
+				fresh.Dispose();
+				fresh = null;
+			}
 			bool done = false;
 			dispatcher.Invoke(() => done = TryReplaceDevice(invalid, fresh));
 			if(done)
@@ -421,7 +434,12 @@ public sealed class DeviceProvider : IDeviceProvider, INotifyPropertyChanged
 			//after the quick attempts, then every 12th (once an hour at the longest delay), so a lasting failure can't flood Loggly
 			int late = attempt + 1 - QuickRebuildAttempts;
 			if(late == 0 || (late > 0 && late % RetryBackoff.RetriesPerHour == 0))
-				Logger.Error($"Can't rebuild the reconfigured device after {attempt + 1} attempts, trying again: [{invalid.Master.DeviceFriendlyName}]");
+			{
+				if(sessionsOnly)
+					Logger.Warn($"Device still has only master volume after {attempt + 1} attempts, retrying sessions");
+				else
+					Logger.Error($"Can't rebuild the reconfigured device after {attempt + 1} attempts, trying again: [{invalid.Master.DeviceFriendlyName}]");
+			}
 		}
 	}
 
@@ -476,6 +494,8 @@ public sealed class DeviceProvider : IDeviceProvider, INotifyPropertyChanged
 		Logger.Info($"Rebuilt the reconfigured device: [{fresh.Master.DeviceFriendlyName}], {fresh.Processes.Count} apps");
 
 		invalid.Dispose();
+		if(fresh.MasterOnly)
+			RetrySessions(fresh);
 		return true;
 	}
 

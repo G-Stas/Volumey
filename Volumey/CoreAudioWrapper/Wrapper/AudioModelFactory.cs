@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Media;
 using log4net;
 using NAudio.CoreAudioApi;
@@ -33,7 +34,18 @@ internal static class AudioModelFactory
 		AudioSessionProvider? sessionProvider = null;
 		try
 		{
-			var sessionManager = device.Device.AudioSessionManager;
+			AudioSessionManager sessionManager;
+			try
+			{
+				sessionManager = device.Device.AudioSessionManager;
+			}
+			catch(Exception e) when(e is CoreAudioException or COMException or UnauthorizedAccessException)
+			{
+				//Endpoint volume can still work when Windows refuses to enumerate the apps.
+				var endpoint = CreateMaster(device, hotkeys);
+				Logger.Info("Using master volume while the device's sessions are unavailable", e);
+				return new OutputDeviceModel(device, deviceStateNotificationHandler, null, endpoint, []);
+			}
 			processes = GetCurrentProcessList(sessionManager.Sessions, hotkeys);
 			sessionProvider = new AudioSessionProvider(sessionManager, hotkeys);
 			var master = CreateMaster(device, hotkeys);

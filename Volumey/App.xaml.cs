@@ -25,6 +25,7 @@ public sealed partial class App
 	private ILog? logger;
 	private ILog Logger => logger ??= LogManager.GetLogger(typeof(App));
 	private static Stopwatch? execTimer;
+	private static readonly CrashResources ResourcesHistory = new();
 
 	public App()
 	{
@@ -47,6 +48,7 @@ public sealed partial class App
 		services.GetRequiredService<AppBehaviorViewModel>();
 		//creating it enumerates the audio devices
 		services.GetRequiredService<DeviceProviderViewModel>();
+		ResourcesHistory.Start(services.GetRequiredService<IDeviceProvider>());
 		//reads where Windows plays each app and keeps the rows following it
 		services.GetRequiredService<AppRouting>();
 		services.GetRequiredService<HotkeyModeViewModel>();
@@ -60,6 +62,7 @@ public sealed partial class App
 	protected override void OnExit(ExitEventArgs e)
 	{
 		//raises Exit: its handlers release the devices and write pending settings
+		ResourcesHistory.Stop();
 		base.OnExit(e);
 		services?.Dispose();
 		if(RemoteLogging.TakeDroppedSummary() is { } dropped)
@@ -165,6 +168,8 @@ public sealed partial class App
 			data.Append($"CPU cores count: {Environment.ProcessorCount.ToString(CultureInfo.InvariantCulture)}\n");
 			data.Append($"Execution time: {ts.Days * 24 + ts.Hours} hrs. {ts.Minutes:00} mins. {ts.Seconds:00} secs.\n");
 			data.Append($"Is store version: {isStoreVersion}");
+			try { data.Append(ResourcesHistory.Report(ex)); }
+			catch { } //the original exception takes priority under memory pressure
 			var log = LogManager.GetLogger(typeof(App));
 			log.Fatal($"An unhandled exception has occurred: \n{data}", ex);
 			log.Logger.Repository?.Shutdown();
