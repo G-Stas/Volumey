@@ -37,7 +37,7 @@ namespace Volumey.Controls;
 
 public sealed class HotKeyBox : TextBox
 {
-	private static int WM_Hotkey = 786;
+	private const int WM_Hotkey = 0x0312;
 
 	/// <summary>Identifies the <see cref="HotKey"/> dependency property.</summary>
 	public static readonly DependencyProperty HotKeyProperty
@@ -182,8 +182,11 @@ public sealed class HotKeyBox : TextBox
 	{
 		if(msg.message == WM_Hotkey)
 		{
-			// swallow all hotkeys, so our control can catch the key strokes
 			handled = true;
+			var combination = HotKey.FromWindowMessage(unchecked((int)msg.lParam.ToInt64()));
+			if(!IsModifierOrTab(combination.Key) && editingService?.FindOwner(combination) == HotkeyOwner.Volumey &&
+			   pressedKeys.Add(combination.Key))
+				Record(combination);
 		}
 		//WPF has no event for the horizontal wheel; positive is right
 		else if(msg.message == WM_MOUSEHWHEEL && IsMouseOver)
@@ -236,9 +239,7 @@ public sealed class HotKeyBox : TextBox
 		var modifiers = GetCurrentModifierKeys();
 		if(modifiers == ModifierKeys.None && MouseButtons.NeedsModifier(button))
 			return false;
-		SetTaken(null, null);
-		SetCurrentValue(HotKeyProperty, HotKey.Mouse(button, modifiers));
-		UpdateText();
+		Record(HotKey.Mouse(button, modifiers));
 		return true;
 	}
 
@@ -259,23 +260,20 @@ public sealed class HotKeyBox : TextBox
 			return;
 
 		e.Handled = true;
-		pressedKeys.Add(key);
+		if(!pressedKeys.Add(key))
+			return;
+		var modifiers = GetCurrentModifierKeys();
+		Record(modifiers == ModifierKeys.None && key == Key.Back ? null : new HotKey(key, modifiers));
+	}
+
+	private void Record(HotKey? combination)
+	{
 		SetTaken(null, null);
-
-		var currentModifierKeys = GetCurrentModifierKeys();
-		if(currentModifierKeys == ModifierKeys.None && key == Key.Back)
-			SetCurrentValue(HotKeyProperty, null);
-		else
-			SetCurrentValue(HotKeyProperty, new HotKey(key, currentModifierKeys));
-
+		SetCurrentValue(HotKeyProperty, combination);
 		UpdateText();
 	}
 
-	/// <summary>
-	/// A combination registered with RegisterHotKey (by Volumey's blocking mode or another app) never reaches the box as a key press:
-	/// Windows sends it to its owner as a hotkey, and only the key's release arrives here. Then the box tells who has it
-	/// (<see cref="TakenMessage"/>), or takes it in shared mode, where Volumey's hook still sees a combination another app holds.
-	/// </summary>
+	// A shortcut owned by another process can reach the box only as a key release.
 	private void OnPreviewKeyUp(object sender, KeyEventArgs e)
 	{
 		var key = e.Key == Key.System ? e.SystemKey : e.Key;
@@ -287,15 +285,12 @@ public sealed class HotKeyBox : TextBox
 			return;
 		switch(GetHotkeyService(this)?.FindOwner(combination))
 		{
-			case HotkeyOwner.Volumey:
-				SetTaken(combination, "Hotkeys_TakenInVolumey");
-				break;
 			case HotkeyOwner.AnotherApp when DataProvider.SettingsProvider.Settings.Hotkeys.BlockInSystem:
 				SetTaken(combination, "Hotkeys_TakenByAnotherApp");
 				break;
+			case HotkeyOwner.Volumey:
 			case HotkeyOwner.AnotherApp:
-				SetCurrentValue(HotKeyProperty, combination);
-				UpdateText();
+				Record(combination);
 				break;
 			default:
 				return;
