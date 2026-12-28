@@ -13,6 +13,34 @@ namespace Volumey.Tests;
 public class ControlsTests
 {
 	[STATestMethod]
+	public void MixerWheelStepIsInheritedAndChangesWithoutChangingKeyboardSteps()
+	{
+		var mixer = new StackPanel();
+		var slider = new VolumeSlider { Minimum = 0, Maximum = 100, SmallChange = 1, Value = 50 };
+		VolumeSlider.SetEnableMouseWheel(slider, true);
+		mixer.Children.Add(slider);
+
+		void Scroll(int delta) => slider.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, delta)
+		{
+			RoutedEvent = UIElement.PreviewMouseWheelEvent
+		});
+
+		Scroll(120);
+		Assert.AreEqual(51d, slider.Value);
+		VolumeSlider.SetWheelStep(mixer, 5);
+		Scroll(-120);
+		Assert.AreEqual(46d, slider.Value);
+		Assert.AreEqual(1d, slider.SmallChange);
+
+		VolumeSlider.SetWheelStep(mixer, 100);
+		Scroll(120);
+		Assert.AreEqual(100d, slider.Value);
+		slider.Value = 3;
+		Scroll(-120);
+		Assert.AreEqual(0d, slider.Value);
+	}
+
+	[STATestMethod]
 	public void AHotkeyBoxInheritsTheHotkeyServiceSetOnItsPage()
 	{
 		var service = new Mock<IHotkeyService>().Object;

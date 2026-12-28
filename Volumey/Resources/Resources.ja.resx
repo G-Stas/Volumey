@@ -289,6 +289,9 @@
   <data name="MixerPage_AppVolumes" xml:space="preserve">
     <value>アプリの音量</value>
   </data>
+  <data name="MixerPage_WheelStep" xml:space="preserve">
+    <value>マウスホイール 1 目盛りの音量変化量</value>
+  </data>
   <data name="MixerPage_VolumeLimit" xml:space="preserve">
     <value>最大音量で始まるアプリの音量を下げる</value>
   </data>

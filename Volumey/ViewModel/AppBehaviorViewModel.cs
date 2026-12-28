@@ -100,6 +100,11 @@ public sealed partial class AppBehaviorViewModel : ObservableObject
 
 	partial void OnShowDevicePickerChanged(bool value) => SettingsProvider.Settings.Window.ShowDevicePicker = value;
 
+	[ObservableProperty]
+	public partial int MixerWheelStep { get; set; }
+
+	partial void OnMixerWheelStepChanged(int value) => SettingsProvider.Settings.Window.MixerWheelStep = value;
+
 	public TrayIconKind[] TrayIcons { get; } = { TrayIconKind.VolumeLevel, TrayIconKind.DeviceIcon, TrayIconKind.AppIcon, TrayIconKind.SystemIcons };
 
 	[ObservableProperty]
@@ -253,6 +258,7 @@ public sealed partial class AppBehaviorViewModel : ObservableObject
 		RememberPosition = SettingsProvider.Settings.Window.RememberPosition;
 		DeviceViewAtTheBottom = SettingsProvider.Settings.Window.DeviceViewAtTheBottom;
 		ShowDevicePicker = SettingsProvider.Settings.Window.ShowDevicePicker;
+		MixerWheelStep = Math.Clamp(SettingsProvider.Settings.Window.MixerWheelStep, 1, 100);
 		TrayIcon = SettingsProvider.Settings.Window.TrayIcon;
 		TrayMiddleClickAction = SettingsProvider.Settings.Window.TrayMiddleClickAction;
 

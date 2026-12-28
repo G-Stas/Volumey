@@ -4,7 +4,6 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:lc="clr-namespace:Volumey.Localization"
       xmlns:converters="clr-namespace:Volumey.View.Converters"
-      xmlns:controls="clr-namespace:Volumey.Controls"
       Title="{lc:Localization Nav_General}"
       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <!-- the Foreground: a page in a Frame doesn't inherit the window's text color, so plain text would be black in the dark theme
@@ -168,18 +167,10 @@
                 </ui:CardControl.Header>
                 <StackPanel Orientation="Horizontal">
                     <!-- PropertyChanged: the arrows change the value without focusing the box, so the binding's default (on losing focus) wouldn't save it -->
-                    <ui:NumberBox Width="140"
-                                  Minimum="1"
+                    <ui:NumberBox Style="{StaticResource SettingsNumberBox}"
                                   Maximum="100"
-                                  SmallChange="1"
-                                  LargeChange="5"
-                                  MaxDecimalPlaces="0"
-                                  SpinButtonPlacementMode="Inline"
-                                  ClearButtonEnabled="False"
                                   Value="{Binding AppHotkeys.VolumeStep, UpdateSourceTrigger=PropertyChanged}"
                                   ValueChanged="OnNumberBoxValueChanged"
-                                  controls:DigitsOnly.IsEnabled="True"
-                                  controls:NumberBoxCommit.IsEnabled="True"
                                   AutomationProperties.Name="{lc:Localization General_VolumeStep}"
                                   AutomationProperties.AutomationId="VolumeStepBox" />
                     <TextBlock Text="%" Margin="8 0 0 0" VerticalAlignment="Center" Style="{StaticResource Caption}" />
