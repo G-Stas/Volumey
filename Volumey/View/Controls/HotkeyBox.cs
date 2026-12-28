@@ -32,14 +32,13 @@ using System.Windows.Automation;
 using System.Windows.Interop;
 using Volumey.DataProvider;
 using Volumey.Localization;
+using Volumey.View;
 using Volumey.ViewModel.Settings;
 
 namespace Volumey.Controls;
 
 public sealed class HotKeyBox : TextBox
 {
-	private const int WM_Hotkey = 0x0312;
-
 	/// <summary>Identifies the <see cref="HotKey"/> dependency property.</summary>
 	public static readonly DependencyProperty HotKeyProperty
 		= DependencyProperty.Register(nameof(HotKey),
@@ -185,7 +184,7 @@ public sealed class HotKeyBox : TextBox
 
 	private void ComponentDispatcherOnThreadPreprocessMessage(ref MSG msg, ref bool handled)
 	{
-		if(msg.message == WM_Hotkey)
+		if(msg.message == WindowMessages.WM_HOTKEY)
 		{
 			handled = true;
 			var combination = HotKey.FromWindowMessage(unchecked((int)msg.lParam.ToInt64()));
@@ -274,8 +273,9 @@ public sealed class HotKeyBox : TextBox
 	private void Record(HotKey? combination)
 	{
 		takenHotkey = null;
-		// Inline edits can save immediately, so look up the other users before updating the binding.
-		sharedUsers = combination == null || combination.Equals(HotKey) ? null : SettingsProvider.HotkeyUsers(combination).ToArray();
+		// App and media rows save inline. Exclude the current row even when recording its shortcut again.
+		sharedUsers = combination == null ? null : SettingsProvider.HotkeyUsers(combination,
+			(DataContext as AppHotkeysItem)?.ProcessName, (DataContext as MediaKeyItem)?.MediaKey).ToArray();
 		SetCurrentValue(HotKeyProperty, combination);
 		UpdateText();
 		UpdateFeedback();
@@ -288,23 +288,18 @@ public sealed class HotKeyBox : TextBox
 		if(IsModifierOrTab(key) || pressedKeys.Remove(key))
 			return;
 		var combination = new HotKey(key, GetCurrentModifierKeys());
-		//the box's own hotkey (typed again), or a key held down before the box got focus that nobody holds
-		if(combination.Equals(HotKey))
+		// Only WM_HOTKEY carries the original modifiers for a shortcut Volumey owns.
+		if(combination.Equals(HotKey) || editingService?.FindOwner(combination) != HotkeyOwner.AnotherApp)
 			return;
-		switch(GetHotkeyService(this)?.FindOwner(combination))
+
+		if(SettingsProvider.Settings.Hotkeys.BlockInSystem)
 		{
-			case HotkeyOwner.AnotherApp when SettingsProvider.Settings.Hotkeys.BlockInSystem:
-				sharedUsers = null;
-				takenHotkey = combination;
-				UpdateFeedback();
-				break;
-			case HotkeyOwner.Volumey:
-			case HotkeyOwner.AnotherApp:
-				Record(combination);
-				break;
-			default:
-				return;
+			sharedUsers = null;
+			takenHotkey = combination;
+			UpdateFeedback();
 		}
+		else
+			Record(combination);
 		e.Handled = true;
 	}
 
@@ -335,7 +330,7 @@ public sealed class HotKeyBox : TextBox
 	public static readonly DependencyProperty SharingNoteProperty = SharingNotePropertyKey.DependencyProperty;
 	public string? SharingNote => (string?)GetValue(SharingNoteProperty);
 
-	private (string? name, string? resource)[]? sharedUsers;
+	private SettingsProvider.HotkeyUser[]? sharedUsers;
 
 	private void ClearSharingNote()
 	{
@@ -357,8 +352,8 @@ public sealed class HotKeyBox : TextBox
 		if(message == null && string.IsNullOrEmpty(ErrorText) && sharedUsers is { Length: > 0 })
 		{
 			var strings = TranslationSource.Instance;
-			var names = sharedUsers.Select(user => user.name ?? strings[user.resource!]).Distinct();
-			note = string.Format(strings["Hotkeys_AlsoUsedBy"]!, string.Join(", ", names));
+			var names = sharedUsers.Select(user => user.Localized ? strings[user.Name] ?? user.Name : user.Name).Distinct();
+			note = string.Format(strings["Hotkeys_AlsoUsedBy"] ?? "{0}", string.Join(", ", names));
 		}
 		SetValue(SharingNotePropertyKey, note);
 		//a text box doesn't expose its template's text to UI Automation, so screen readers (and the UI tests) get it as the box's help text;

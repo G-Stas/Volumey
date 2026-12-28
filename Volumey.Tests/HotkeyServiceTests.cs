@@ -112,6 +112,29 @@ public class HotkeyServiceTests
 	}
 
 	[TestMethod]
+	public void SharingListsOtherAppsAndDisconnectedDevices()
+	{
+		var previous = SettingsProvider.Settings;
+		var settings = new VolumeySettings();
+		settings.Hotkeys.Apps =
+		[
+			new AppHotkeysEntry { ProcessName = "Game", VolumeUp = Shared },
+			new AppHotkeysEntry { ProcessName = "Music", Mute = Shared }
+		];
+		settings.Hotkeys.DefaultDevices = [new DeviceHotkeyEntry { DeviceName = "Disconnected", Hotkey = Shared }];
+		SettingsProvider.UseSettings(settings);
+		try
+		{
+			var names = SettingsProvider.HotkeyUsers(Shared, exceptApp: "Game").Select(user => user.Name).ToArray();
+			CollectionAssert.AreEquivalent(new[] { "Music", "Disconnected" }, names);
+		}
+		finally
+		{
+			SettingsProvider.UseSettings(previous);
+		}
+	}
+
+	[TestMethod]
 	public void TheOwnerOfATypedCombinationIsVolumeyAnotherAppOrNobody()
 	{
 		var elsewhere = new HashSet<HotKey> { Other };

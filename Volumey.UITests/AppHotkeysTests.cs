@@ -25,8 +25,7 @@ public class AppHotkeysTests : UiTest
 	private static JsonNode? SavedApp(JsonNode settings, string name)
 		=> settings["Hotkeys"]?["Apps"]?.AsArray().FirstOrDefault(a => a?["ProcessName"]?.GetValue<string>() == name);
 
-	/// <summary>Adds the running test app with the Add app dialog; a null hotkey's box stays empty</summary>
-	private void AddInDialog(TestAudioApp testApp, Combo? up, Combo? down, Combo? mute = null)
+	private void SelectAppInDialog(TestAudioApp testApp)
 	{
 		Settings.Find("AddAppButton").AsButton().Invoke();
 		var apps = Settings.Find("AddAppBox").AsComboBox();
@@ -35,6 +34,12 @@ public class AppHotkeysTests : UiTest
 		           ?? throw new AssertFailedException($"{testApp.DisplayName} isn't in the dialog's list: {string.Join(", ", apps.Items.Select(i => i.Name))}");
 		item.Select();
 		apps.Collapse();
+	}
+
+	/// <summary>Adds the running test app with the Add app dialog; a null hotkey's box stays empty</summary>
+	private void AddInDialog(TestAudioApp testApp, Combo? up, Combo? down, Combo? mute = null)
+	{
+		SelectAppInDialog(testApp);
 		if(up != null)
 			Settings.TypeHotkey("AddAppUpBox", up);
 		if(down != null)
@@ -198,14 +203,36 @@ public class AppHotkeysTests : UiTest
 		OpenPage(settings);
 
 		var box = AppBox(app, "up");
-		Settings.Window.SetForeground();
-		box.Focus();
-		shared.Press();
-
-		Assert.IsTrue(Settings.BoxSays(box, "Also used by ClosedPlayer, Master volume."));
+		Settings.RecordHotkey(box, shared);
+		const string note = "Also used by ClosedPlayer, Master volume.";
+		Assert.IsTrue(Settings.BoxSays(box, note));
 		App.WaitForSettings(s => IsHotkey(SavedApp(s, app)?["VolumeUp"], shared), "shared volume key saved");
-		Settings.LeaveBox();
+		shared.Press();
+		Assert.IsTrue(Settings.BoxSays(box, note), "retyping included the edited app or cleared the note");
+		Combo.F(20).Press();
 		Assert.IsTrue(Eventually(() => !Settings.BoxSays(box, "Also used by", 100)));
+		Settings.LeaveBox();
+	}
+
+	[TestMethod]
+	public void ReleasingModifiersFirstCannotAssignADifferentRegisteredShortcut()
+	{
+		const string app = "Game";
+		var original = Combo.F(17);
+		var external = Combo.F(19);
+		var bare = external with { Ctrl = false, Alt = false, Shift = false };
+		var settings = SavedAppSettings(app, original, Combo.F(18));
+		settings["Hotkeys"]!["OpenMixer"] = new JsonObject { ["Key"] = bare.JsonKey, ["ModifierKeys"] = "None" };
+		OpenPage(settings);
+		Assert.IsTrue(bare.IsHeldByAnotherApp());
+		using var held = external.HoldInThisProcess();
+
+		var box = AppBox(app, "up");
+		Settings.RecordHotkey(box, external, releaseModifiersFirst: true);
+		Settings.LeaveBox();
+
+		Assert.IsTrue(box.AsTextBox().Text.EndsWith("F17"), "a key release changed the assignment");
+		Assert.IsTrue(IsHotkey(SavedApp(App.ReadSettings(), app)?["VolumeUp"], original));
 	}
 
 	[TestMethod]
@@ -214,11 +241,15 @@ public class AppHotkeysTests : UiTest
 		const string app = "VolumeyUiNotRunning";
 		var up = Combo.F(17);
 		var down = Combo.F(18);
-		OpenPage(SavedAppSettings(app, up, down, shareKeys: true));
+		var settings = SavedAppSettings(app, up, down, shareKeys: true);
+		settings["Hotkeys"]!["Apps"]!.AsArray().Add(new JsonObject { ["ProcessName"] = "SecondApp", ["Mute"] = HotkeyJson(down) });
+		OpenPage(settings);
 
-		Settings.TypeHotkey(AppBox(app, "up"), down);
-
+		var box = AppBox(app, "up");
+		Settings.RecordHotkey(box, down);
 		Assert.IsTrue(Settings.ShowsText("F18: " + ErrorDiffer), "no error naming the duplicate");
+		Assert.IsFalse(Settings.BoxSays(box, "Also used by", 300), "validation error should hide sharing feedback");
+		Settings.LeaveBox();
 		Assert.IsTrue(IsHotkey(SavedApp(App.ReadSettings(), app)?["VolumeUp"], up), "the duplicate was saved");
 		Assert.IsTrue(Eventually(() => AppBox(app, "up").AsTextBox().Text.EndsWith("F17")), "the old hotkey isn't back in the box");
 	}
@@ -303,6 +334,45 @@ public class AppHotkeysTests : UiTest
 
 		Assert.IsTrue(Settings.ShowsText(ErrorDiffer), "no error shown");
 		Assert.IsNull(App.ReadSettings()["Hotkeys"]?["ForegroundVolumeUp"], "the same hotkey was saved for both");
+	}
+
+	[TestMethod]
+	[TestCategory("Audio")]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void SharedAppDialogSupportsCancelRestartAndForegroundOverlap(bool shareKeys)
+	{
+		using var app = Later(TestAudioApp.Start("VolumeyUiSharing", window: true));
+		var down = Combo.F(21);
+		OpenPage(new JsonObject
+		{
+			["Hotkeys"] = new JsonObject { ["BlockInSystem"] = !shareKeys, ["ForegroundVolumeDown"] = HotkeyJson(down) }
+		});
+
+		SelectAppInDialog(app);
+		var box = Settings.Find("AddAppDownBox");
+		Settings.RecordHotkey(box, down, releaseModifiersFirst: true);
+		Assert.IsTrue(Settings.BoxSays(box, "Also used by Foreground app."));
+		Assert.IsTrue(Settings.Find("PrimaryButton").IsEnabled);
+		Settings.Find("CloseButton").AsButton().Invoke();
+		Assert.IsTrue(Eventually(() => Settings.TryFind("AddAppDownBox", TimeSpan.FromMilliseconds(100)) == null));
+		Assert.IsNull(SavedApp(App.ReadSettings(), app.DisplayName));
+
+		AddInDialog(app, null, down);
+		App.WaitForSettings(s => IsHotkey(SavedApp(s, app.DisplayName)?["VolumeDown"], down), "shared app hotkey saved");
+		Restart();
+		Settings.Open("NavAppHotkeys", "AddAppButton");
+		var saved = AppBox(app.DisplayName, "down");
+		Assert.IsFalse(Settings.BoxSays(saved, "Also used by", 200));
+		Settings.RecordHotkey(saved, down);
+		Assert.IsTrue(Settings.BoxSays(saved, "Also used by Foreground app."));
+		Settings.LeaveBox();
+		Assert.AreEqual(100, app.Volume, "recording triggered the shortcut");
+
+		int expected = 100 - 2 * VolumeStep;
+		app.BringToFront(App.Automation);
+		down.Press();
+		Assert.AreEqual(expected, Audio.WaitFor(() => app.Volume, expected));
 	}
 
 	[TestMethod]

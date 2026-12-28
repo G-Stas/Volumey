@@ -30,9 +30,7 @@ internal sealed record Combo(VirtualKeyShort Key, bool Ctrl = true, bool Alt = t
 	/// <summary>
 	/// Presses and releases the combination (SendInput): a hotkey box records it, a registered hotkey fires
 	/// </summary>
-	public void Press() => Press(false);
-
-	public void Press(bool releaseModifiersFirst)
+	public void Press(bool releaseModifiersFirst = false)
 	{
 		foreach(var m in Modifiers)
 			Keyboard.Press(m);

@@ -48,10 +48,15 @@ internal sealed class SettingsWindow
 
 	public void TypeHotkey(AutomationElement box, Combo combo)
 	{
+		RecordHotkey(box, combo);
+		LeaveBox();
+	}
+
+	public void RecordHotkey(AutomationElement box, Combo combo, bool releaseModifiersFirst = false)
+	{
 		Window.SetForeground();
 		box.Focus();
-		combo.Press();
-		LeaveBox();
+		combo.Press(releaseModifiersFirst);
 	}
 
 	/// <summary>

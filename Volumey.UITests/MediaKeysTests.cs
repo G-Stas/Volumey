@@ -63,15 +63,39 @@ public class MediaKeysTests : UiTest
 		App.WaitForSettings(s => IsHotkey(Saved(s, "MediaPlayPause"), combo), "play/pause saved");
 
 		var box = Box(Next);
-		Settings.Window.SetForeground();
-		box.Focus();
-		combo.Press(releaseModifiersFirst);
+		Settings.RecordHotkey(box, combo, releaseModifiersFirst);
 
 		const string note = "Also used by Media keys.";
 		Assert.IsTrue(Settings.BoxSays(box, note), "missing sharing note");
 		App.WaitForSettings(s => IsHotkey(Saved(s, "MediaNextTrack"), combo), "next track saved");
+		combo.Press();
+		Assert.IsTrue(Settings.BoxSays(box, note), "repeat cleared the sharing note");
 		Settings.LeaveBox();
 		Assert.IsTrue(Eventually(() => !Settings.BoxSays(box, note, 100)), "note stayed after focus left");
+
+		using var catcher = new MediaKeyCatcher();
+		combo.Press();
+		Assert.IsTrue(catcher.WaitFor(MediaKeyCatcher.PlayPause));
+		Assert.IsTrue(catcher.WaitFor(MediaKeyCatcher.NextTrack));
+	}
+
+	[TestMethod]
+	public void MediaKeyCanReuseAClosedAppsShortcut()
+	{
+		var shared = Combo.F(19);
+		StartApp(new JsonObject
+		{
+			["Hotkeys"] = new JsonObject
+			{
+				["Apps"] = new JsonArray(new JsonObject { ["ProcessName"] = "ClosedPlayer", ["VolumeUp"] = HotkeyJson(shared) })
+			}
+		});
+		Settings.Open("NavMediaKeys", "MediaKeyList");
+		var box = Box(Next);
+		Settings.RecordHotkey(box, shared);
+		Assert.IsTrue(Settings.BoxSays(box, "Also used by ClosedPlayer."));
+		App.WaitForSettings(s => IsHotkey(Saved(s, "MediaNextTrack"), shared), "shared media key saved");
+		Settings.LeaveBox();
 	}
 
 	[TestMethod]
@@ -112,7 +136,6 @@ public class MediaKeysTests : UiTest
 			Assert.IsTrue(catcher.WaitFor(key.VirtualKey), $"{key.Combo} didn't send {key.Name}");
 		}
 	}
-
 
 	[TestMethod]
 	public void SavedMediaKeyHotkeysAreRegisteredAndShownAfterARestart()
