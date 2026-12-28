@@ -79,6 +79,30 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 	}
 
 	[TestMethod]
+	public void SharedHotkeysRespectLocksAndToggleMuteIndependently()
+	{
+		Settings.Hotkeys.Apps =
+		[
+			new AppHotkeysEntry { ProcessName = "Game", VolumeDown = Down, Mute = Switch },
+			new AppHotkeysEntry { ProcessName = "Music", VolumeDown = Down, Mute = Switch }
+		];
+		ActivateHotkeys();
+		var game = CreateProcess("Game", 60);
+		var music = CreateProcess("Music", 30);
+		SetDefaultDevice(CreateDevice("1", "Speakers", game, music));
+		_ = new AppsHotkeysViewModel(Hotkeys, Notifications.Object, AppRouting);
+		game.Lock.Hold(new VolumeLock(VolumeLockMode.UntilClosed, 60, 60));
+		music.IsMuted = true;
+
+		PressHotkey(Switch);
+		Assert.IsTrue(game.IsMuted);
+		Assert.IsFalse(music.IsMuted);
+		PressHotkey(Down);
+		Assert.AreEqual(60, game.Volume);
+		Assert.AreEqual(30 - Hotkeys.VolumeStep, music.Volume);
+	}
+
+	[TestMethod]
 	public void AnAppNeedsAtLeastOneHotkey()
 	{
 		ActivateHotkeys();
@@ -573,6 +597,31 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 		DeviceProvider.Verify(m => m.SetDefaultDevice(It.IsAny<string>()), Times.Never);
 		//the hotkey stays in the box to turn it on again
 		Assert.AreEqual(Switch, entry.Hotkey);
+	}
+
+	[TestMethod]
+	public void SharedDeviceHotkeysSurviveRestartAndReleaseIndependently()
+	{
+		Settings.Hotkeys.DefaultDevices =
+		[
+			new DeviceHotkeyEntry { DeviceId = "1", DeviceName = "Speakers", Hotkey = Switch },
+			new DeviceHotkeyEntry { DeviceId = "2", DeviceName = "Headphones", Hotkey = Switch }
+		];
+		SetDefaultDevice(CreateDevice("1", "Speakers"));
+		ActiveDevices.Add(CreateDevice("2", "Headphones"));
+		var vm = new DefaultDeviceHotkeysViewModel(DeviceProvider.Object, Hotkeys);
+		ActivateHotkeys();
+
+		Assert.HasCount(2, Settings.Hotkeys.DefaultDevices);
+		PressHotkey(Switch);
+		DeviceProvider.Verify(m => m.SetDefaultDevice("1"), Times.Once);
+		DeviceProvider.Verify(m => m.SetDefaultDevice("2"), Times.Never);
+
+		vm.Devices.Single(d => d.Id == "1").HotkeyRegistered = false;
+		Assert.AreEqual("2", Assert.ContainsSingle(Settings.Hotkeys.DefaultDevices).DeviceId);
+		HotkeyManager.Verify(m => m.UnregisterHotkey(Switch), Times.Never);
+		PressHotkey(Switch);
+		DeviceProvider.Verify(m => m.SetDefaultDevice("2"), Times.Once);
 	}
 
 	[TestMethod]

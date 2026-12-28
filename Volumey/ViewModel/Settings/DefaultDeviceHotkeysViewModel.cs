@@ -36,7 +36,9 @@ public sealed partial class DefaultDeviceHotkeysViewModel : HotkeyViewModel
 
 		foreach(var saved in SettingsProvider.Settings.Hotkeys.DefaultDevices)
 		{
-			if(saved.Hotkey == null || Devices.Any(d => saved.Hotkey.Equals(d.Hotkey)))
+			if(saved.Hotkey == null || Devices.Any(d => string.IsNullOrEmpty(saved.DeviceId)
+				? string.IsNullOrEmpty(d.Id) && d.Name == saved.DeviceName
+				: d.Id == saved.DeviceId))
 				continue;
 			var entry = new DeviceEntry(this, saved.DeviceId, saved.DeviceName) { Hotkey = saved.Hotkey };
 			entry.SetRegistered(true);
