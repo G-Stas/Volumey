@@ -54,7 +54,9 @@ public sealed class OutputDeviceModel : INotifyPropertyChanged, IDisposable
 	private volatile bool disposed;
 	public string Id => Master.Id;
 	private readonly IDevice device;
-	private readonly ISessionProvider sessionProvider;
+	private readonly ISessionProvider? sessionProvider;
+	internal bool MasterOnly => sessionProvider == null;
+	internal bool IsDisposed => disposed;
 	private readonly IDeviceStateNotificationHandler deviceStateEvents;
 	private DeviceFormat? currentStreamFormat;
 
@@ -66,7 +68,7 @@ public sealed class OutputDeviceModel : INotifyPropertyChanged, IDisposable
 	private static log4net.ILog? logger;
 	private static log4net.ILog Logger => logger ??= log4net.LogManager.GetLogger(typeof(OutputDeviceModel));
 
-	public OutputDeviceModel(IDevice device, IDeviceStateNotificationHandler deviceStateNotifications, ISessionProvider sessionProvider,
+	public OutputDeviceModel(IDevice device, IDeviceStateNotificationHandler deviceStateNotifications, ISessionProvider? sessionProvider,
 		MasterSessionModel master, List<AudioProcessModel> processes)
 	{
 		this.device = device ?? throw new ArgumentNullException(nameof(device));
@@ -90,8 +92,11 @@ public sealed class OutputDeviceModel : INotifyPropertyChanged, IDisposable
 		deviceStateEvents.IconPathChanged += OnIconPathChanged;
 		deviceStateEvents.FormatChanged += OnFormatChanged;
 		this.sessionProvider = sessionProvider;
-		this.sessionProvider.SessionCreated += OnSessionCreated;
-		this.sessionProvider.DeviceInvalidated += RaiseInvalidated;
+		if(sessionProvider != null)
+		{
+			sessionProvider.SessionCreated += OnSessionCreated;
+			sessionProvider.DeviceInvalidated += RaiseInvalidated;
+		}
 
 		Processes.CollectionChanged += OnProcessesCollectionChanged;
 	}
@@ -399,9 +404,12 @@ public sealed class OutputDeviceModel : INotifyPropertyChanged, IDisposable
 		if(disposed)
 			return;
 		disposed = true;
-		sessionProvider.SessionCreated -= OnSessionCreated;
-		sessionProvider.DeviceInvalidated -= RaiseInvalidated;
-		sessionProvider.Dispose();
+		if(sessionProvider != null)
+		{
+			sessionProvider.SessionCreated -= OnSessionCreated;
+			sessionProvider.DeviceInvalidated -= RaiseInvalidated;
+			sessionProvider.Dispose();
+		}
 		deviceStateEvents.DeviceDisabled -= OnDeviceDisabled;
 		deviceStateEvents.NameChanged -= OnDeviceNameChanged;
 		deviceStateEvents.IconPathChanged -= OnIconPathChanged;

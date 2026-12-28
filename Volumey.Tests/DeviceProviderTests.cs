@@ -194,6 +194,34 @@ public class DeviceProviderTests
 	}
 
 	[TestMethod]
+	public void MasterStaysUntilSessionsRecover()
+	{
+		var handler = new Mock<IDeviceStateNotificationHandler>();
+		var enumerator = new Mock<IDeviceEnumerator>();
+		OutputDeviceModel MasterOnly()
+		{
+			var device = new Mock<IDevice>();
+			device.Setup(d => d.GetId()).Returns("111");
+			return new OutputDeviceModel(device.Object, handler.Object, null,
+				MasterSessionModelTests.GetMasterMock("speakers", 70, false, "111", null), []);
+		}
+		var original = MasterOnly();
+		var retry = MasterOnly();
+		var recovered = OutputDeviceModelTests.GetDeviceMock("111", "speakers", handler.Object);
+		enumerator.Setup(m => m.GetCurrentActiveDevices(handler.Object)).Returns([original]);
+		enumerator.SetupSequence(m => m.CreateDeviceModel("111", handler.Object)).Returns(retry).Returns(recovered);
+		using var provider = new DeviceProvider(enumerator.Object, handler.Object);
+		Assert.AreSame(original, provider.DefaultDevice);
+		Assert.AreEqual(70, original.Master.Volume);
+		WaitFor(() => retry.IsDisposed, "the failed retry replaced the working master");
+		Assert.AreSame(original, provider.DefaultDevice);
+		WaitFor(() => original.IsDisposed, "the full model didn't replace the master", 5000);
+		Assert.AreSame(recovered, provider.DefaultDevice);
+		Assert.AreEqual(1, provider.ActiveDevices.Count);
+		Assert.AreEqual(1, recovered.Processes.Count);
+	}
+
+	[TestMethod]
 	public void RebuildingIsRetriedWhileWindowsIsBusy()
 	{
 		var (provider, enumerator, sessions, handler) = CreateWithInvalidatableDefault();
