@@ -163,6 +163,31 @@ public class HotkeyLifecycleTests : ViewModelTestBase
 	}
 
 	[TestMethod]
+	public void SharedShortcutRetriesUntilTheRemainingUserCanUseIt()
+	{
+		Settings.Hotkeys.DeviceMute = Up;
+		Settings.Hotkeys.OpenMixer = Up;
+		SetDefaultDevice(CreateDevice("1", "Speakers"));
+		var device = new DeviceVolumeHotkeysViewModel(DeviceProvider.Object, Hotkeys, Notifications.Object);
+		_ = new OpenHotkeyViewModel(Hotkeys);
+		ActivateHotkeys();
+		var blocking = new Mock<IHotkeyManager>();
+		blocking.Setup(m => m.RegisterHotkey(Up)).Throws(new Win32Exception(1409));
+		Hotkeys.SetHotkeyManager(blocking.Object);
+		Assert.IsTrue(Hotkeys.IsRefused(Up));
+
+		device.MuteHotkeyRegistered = false;
+		Assert.IsTrue(Retries.HasPending);
+		blocking.Setup(m => m.RegisterHotkey(Up));
+		Retries.RunPending();
+		Assert.IsFalse(Hotkeys.IsRefused(Up));
+		int opened = 0;
+		Hotkeys.OpenHotkeyPressed += () => opened++;
+		blocking.Raise(m => m.HotkeyPressed += null, Up);
+		Assert.AreEqual(1, opened);
+	}
+
+	[TestMethod]
 	public void TurningOffARefusedHotkeyStopsItsRetries()
 	{
 		Settings.Hotkeys.DeviceMute = Up;

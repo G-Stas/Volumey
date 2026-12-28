@@ -181,6 +181,9 @@ public sealed partial class DeviceVolumeHotkeysViewModel : HotkeyViewModel
 		device.Disabled += OnDefaultDeviceDisabled;
 	}
 
+	private (bool up, bool down) MuteConflicts()
+		=> (MuteKey != null && MuteKey.Equals(VolumeUp), MuteKey != null && MuteKey.Equals(VolumeDown));
+
 	private bool SaveVolumeHotkeys()
 	{
 		var up = VolumeUp;
@@ -189,9 +192,10 @@ public sealed partial class DeviceVolumeHotkeysViewModel : HotkeyViewModel
 		var errors = hotkeys.CheckHotkeysPair(up, down);
 		if(muteHotkeyRegistered)
 		{
-			if(Equals(up, MuteKey))
+			var conflicts = MuteConflicts();
+			if(conflicts.up)
 				errors.up = ErrorMessageType.Diff;
-			if(Equals(down, MuteKey))
+			if(conflicts.down)
 				errors.down = ErrorMessageType.Diff;
 		}
 		VolumeErrors.Set(errors);
@@ -240,7 +244,7 @@ public sealed partial class DeviceVolumeHotkeysViewModel : HotkeyViewModel
 	{
 		var key = MuteKey;
 		var error = key == null ? ErrorMessageType.Missing : hotkeys.HotkeyIsValid(key);
-		if(volumeHotkeysRegistered && key != null && (key.Equals(VolumeUp) || key.Equals(VolumeDown)))
+		if(volumeHotkeysRegistered && MuteConflicts() != (false, false))
 			error = ErrorMessageType.Diff;
 		SetMuteError(error);
 		if(error != ErrorMessageType.None)
