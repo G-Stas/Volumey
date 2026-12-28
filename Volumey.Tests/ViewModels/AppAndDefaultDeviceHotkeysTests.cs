@@ -45,6 +45,40 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 	}
 
 	[TestMethod]
+	[DataRow(true, 55)]
+	[DataRow(false, 65)]
+	public void SharedAppHotkeysRunIndependently(bool bothDown, int expectedSecond)
+	{
+		ActivateHotkeys();
+		var first = CreateProcess("Music", 30);
+		var second = CreateProcess("Game", 60);
+		SetDefaultDevice(CreateDevice("1", "Speakers", first, second));
+		var vm = new AppsHotkeysViewModel(Hotkeys, Notifications.Object, AppRouting)
+		{
+			VolumeStep = 5, SelectedProcess = first, VolumeDown = Down
+		};
+		Assert.IsTrue(vm.TryAddApp());
+		vm.SelectedProcess = second;
+		if(bothDown)
+			vm.VolumeDown = Down;
+		else
+			vm.VolumeUp = Down;
+		Assert.IsTrue(vm.TryAddApp());
+
+		PressHotkey(Down);
+		Assert.AreEqual(25, first.Volume);
+		Assert.AreEqual(expectedSecond, second.Volume);
+
+		vm.Apps.Single(a => a.ProcessName == "Game").RemoveCommand.Execute(null);
+		HotkeyManager.Verify(m => m.UnregisterHotkey(Down), Times.Never);
+		PressHotkey(Down);
+		Assert.AreEqual(20, first.Volume);
+		Assert.AreEqual(expectedSecond, second.Volume);
+		vm.Apps.Single().RemoveCommand.Execute(null);
+		HotkeyManager.Verify(m => m.UnregisterHotkey(Down), Times.Once);
+	}
+
+	[TestMethod]
 	public void AnAppNeedsAtLeastOneHotkey()
 	{
 		ActivateHotkeys();
@@ -516,6 +550,9 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 
 		Assert.IsTrue(speakers.HotkeyRegistered);
 		Assert.HasCount(2, Settings.Hotkeys.DefaultDevices);
+		PressHotkey(Switch);
+		DeviceProvider.Verify(m => m.SetDefaultDevice("1"), Times.Once);
+		DeviceProvider.Verify(m => m.SetDefaultDevice("2"), Times.Never);
 	}
 
 	[TestMethod]

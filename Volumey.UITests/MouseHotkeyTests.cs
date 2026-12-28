@@ -401,18 +401,18 @@ public class MouseHotkeyTests : UiTest
 	}
 
 	[TestMethod]
-	public void AMouseHotkeyUsedElsewhereIsRefused()
+	public void AMouseHotkeyCanBeSharedWithTheMixer()
 	{
 		StartApp(HotkeysWith(true, ("DeviceMute", MouseHotkey("Middle"))));
 		Settings.Open("NavMixer", "OpenHotkeyBox");
 
 		PointAt("OpenHotkeyBox");
 		WithCtrl(() => Click(MouseButton.Middle));
+		Assert.IsTrue(Settings.BoxSays(Settings.Find("OpenHotkeyBox"), "Also used by Master volume."));
 		Settings.LeaveBox();
 		Settings.Find("OpenHotkeyToggle").Patterns.Toggle.Pattern.Toggle();
 
-		Assert.IsTrue(Settings.ShowsText(ErrorExists), "no error for a mouse hotkey the device mute already uses");
-		Assert.IsNull(App.ReadSettings()["Hotkeys"]?["OpenMixer"], "the same mouse hotkey was saved twice");
+		App.WaitForSettings(s => IsMouseHotkey(s["Hotkeys"]?["OpenMixer"], "Middle", "Control"), "shared mixer hotkey saved");
 	}
 
 	[TestMethod]

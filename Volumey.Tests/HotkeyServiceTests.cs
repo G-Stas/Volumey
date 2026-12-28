@@ -103,7 +103,7 @@ public class HotkeyServiceTests
 		{
 			Assert.IsTrue(SettingsProvider.HotkeyExists(Shared));
 			Assert.IsTrue(SettingsProvider.HotkeyExists(Other));
-			Assert.AreEqual(ErrorMessageType.None, service.HotkeyIsValid(Taken));
+			Assert.IsFalse(SettingsProvider.HotkeyExists(Taken));
 		}
 		finally
 		{

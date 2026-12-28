@@ -185,6 +185,30 @@ public class AppHotkeysTests : UiTest
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void AnAppCanShareWithAClosedAppAndMasterVolume(bool shareKeys)
+	{
+		const string app = "Game";
+		var shared = Combo.F(19);
+		var settings = SavedAppSettings(app, Combo.F(17), Combo.F(18), shareKeys);
+		var hotkeys = settings["Hotkeys"]!;
+		hotkeys["DeviceMute"] = HotkeyJson(shared);
+		hotkeys["Apps"]!.AsArray().Add(new JsonObject { ["ProcessName"] = "ClosedPlayer", ["VolumeDown"] = HotkeyJson(shared) });
+		OpenPage(settings);
+
+		var box = AppBox(app, "up");
+		Settings.Window.SetForeground();
+		box.Focus();
+		shared.Press();
+
+		Assert.IsTrue(Settings.BoxSays(box, "Also used by ClosedPlayer, Master volume."));
+		App.WaitForSettings(s => IsHotkey(SavedApp(s, app)?["VolumeUp"], shared), "shared volume key saved");
+		Settings.LeaveBox();
+		Assert.IsTrue(Eventually(() => !Settings.BoxSays(box, "Also used by", 100)));
+	}
+
+	[TestMethod]
 	public void ARejectedChangeNamesTheHotkeyAndPutsTheOldOneBack()
 	{
 		const string app = "VolumeyUiNotRunning";
