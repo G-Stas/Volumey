@@ -64,8 +64,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>F12 işletim sistemi tarafından ayrılmıştır</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>Bu kısayol tuşu zaten eklendi</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Ana ses düzeyi</value>
   </data>
   <data name="Error_NoDevice" xml:space="preserve">
     <value>Çıkış aygıtı algılanmadı</value>
@@ -625,8 +625,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Bıraktığınız yerde açılır. Kapalı: tepsinin yanında.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Volumey'de zaten kullanılıyor</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>{0} için de kullanılıyor.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>Başka bir uygulama tarafından kullanılıyor</value>

@@ -91,8 +91,8 @@
   <data name="Error_NoDevice" xml:space="preserve">
     <value>Kein Ausgabegerät gefunden</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>Tastenkombination wurde bereits hinzugefügt</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Gesamtlautstärke</value>
   </data>
   <data name="Error_F12" xml:space="preserve">
     <value>F12 ist vom Betriebssystem reserviert</value>
@@ -625,8 +625,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Öffnet sich dort, wo Sie ihn verlassen haben. Aus: neben dem Infobereich.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Wird bereits in Volumey verwendet</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>Auch verwendet von {0}.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>Wird von einer anderen App verwendet</value>

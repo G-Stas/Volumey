@@ -85,7 +85,8 @@
                     </Grid.RowDefinitions>
                     <TextBlock Text="{lc:Localization AppHotkeys_VolumeUp}" Style="{StaticResource HotkeyRowLabel}" />
                     <StackPanel Grid.Column="1" Margin="0 0 0 8">
-                        <controls:HotKeyBox HotKey="{Binding VolumeUpHotkey}"
+                        <controls:HotKeyBox ErrorText="{Binding Errors.VolumeUp, Mode=OneWay}"
+                                            HotKey="{Binding VolumeUpHotkey}"
                                             IsEnabled="{Binding HotkeysRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                             AutomationProperties.Name="{lc:Localization AppHotkeys_VolumeUp}"
                                             AutomationProperties.AutomationId="ForegroundUpBox" />
@@ -93,7 +94,8 @@
                     </StackPanel>
                     <TextBlock Grid.Row="1" Text="{lc:Localization AppHotkeys_VolumeDown}" Style="{StaticResource HotkeyRowLabel}" />
                     <StackPanel Grid.Row="1" Grid.Column="1" Margin="0 0 0 8">
-                        <controls:HotKeyBox HotKey="{Binding VolumeDownHotkey}"
+                        <controls:HotKeyBox ErrorText="{Binding Errors.VolumeDown, Mode=OneWay}"
+                                            HotKey="{Binding VolumeDownHotkey}"
                                             IsEnabled="{Binding HotkeysRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                             AutomationProperties.Name="{lc:Localization AppHotkeys_VolumeDown}"
                                             AutomationProperties.AutomationId="ForegroundDownBox" />
@@ -101,7 +103,8 @@
                     </StackPanel>
                     <TextBlock Grid.Row="2" Text="{lc:Localization AppHotkeys_Mute}" Style="{StaticResource HotkeyRowLabel}" />
                     <StackPanel Grid.Row="2" Grid.Column="1">
-                        <controls:HotKeyBox HotKey="{Binding MuteHotkey}"
+                        <controls:HotKeyBox ErrorText="{Binding Errors.Mute, Mode=OneWay}"
+                                            HotKey="{Binding MuteHotkey}"
                                             IsEnabled="{Binding HotkeysRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                             AutomationProperties.Name="{lc:Localization AppHotkeys_Mute}"
                                             AutomationProperties.AutomationId="ForegroundMuteBox" />
@@ -205,7 +208,8 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="{lc:Localization AppHotkeys_VolumeUp}" Style="{StaticResource HotkeyRowLabel}" />
                                     <StackPanel Grid.Column="1" Margin="0 0 0 8">
-                                        <controls:HotKeyBox HotKey="{Binding VolumeUp}">
+                                        <controls:HotKeyBox ErrorText="{Binding Errors.VolumeUp, Mode=OneWay}"
+                                                            HotKey="{Binding VolumeUp}">
                                             <AutomationProperties.Name>
                                                 <MultiBinding Converter="{StaticResource LocalizedFormat}" ConverterParameter="AppHotkeys_AppVolumeUp">
                                                     <Binding Path="ProcessName" />
@@ -217,7 +221,8 @@
                                     </StackPanel>
                                     <TextBlock Grid.Row="1" Text="{lc:Localization AppHotkeys_VolumeDown}" Style="{StaticResource HotkeyRowLabel}" />
                                     <StackPanel Grid.Row="1" Grid.Column="1" Margin="0 0 0 8">
-                                        <controls:HotKeyBox HotKey="{Binding VolumeDown}">
+                                        <controls:HotKeyBox ErrorText="{Binding Errors.VolumeDown, Mode=OneWay}"
+                                                            HotKey="{Binding VolumeDown}">
                                             <AutomationProperties.Name>
                                                 <MultiBinding Converter="{StaticResource LocalizedFormat}" ConverterParameter="AppHotkeys_AppVolumeDown">
                                                     <Binding Path="ProcessName" />
@@ -229,7 +234,8 @@
                                     </StackPanel>
                                     <TextBlock Grid.Row="2" Text="{lc:Localization AppHotkeys_Mute}" Style="{StaticResource HotkeyRowLabel}" />
                                     <StackPanel Grid.Row="2" Grid.Column="1">
-                                        <controls:HotKeyBox HotKey="{Binding Mute}">
+                                        <controls:HotKeyBox ErrorText="{Binding Errors.Mute, Mode=OneWay}"
+                                                            HotKey="{Binding Mute}">
                                             <AutomationProperties.Name>
                                                 <MultiBinding Converter="{StaticResource LocalizedFormat}" ConverterParameter="AppHotkeys_AppMute">
                                                     <Binding Path="ProcessName" />

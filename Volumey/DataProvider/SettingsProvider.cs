@@ -146,22 +146,26 @@ public static class SettingsProvider
 	/// Checks if the hotkey is already used by any feature: device volume and mute, open mixer, app volume, default device,
 	/// foreground app volume and media key hotkeys.
 	/// </summary>
-	internal static bool HotkeyExists(HotKey hotkey) => HotkeysExist(hotkey, null);
+	internal static bool HotkeyExists(HotKey hotkey) => HotkeyUsers(hotkey).Any();
 
-	internal static bool HotkeysExist(HotKey hotkey, HotKey? hotkey2)
+	internal static IEnumerable<(string? name, string? resource)> HotkeyUsers(HotKey key)
 	{
-		bool Matches(HotKey? registered) => registered != null && (registered.Equals(hotkey) || registered.Equals(hotkey2));
-
 		var hotkeys = Settings.Hotkeys;
-		return Matches(hotkeys.DeviceVolumeUp) ||
-			   Matches(hotkeys.DeviceVolumeDown) ||
-			   Matches(hotkeys.OpenMixer) ||
-			   Matches(hotkeys.DeviceMute) ||
-			   Matches(hotkeys.ForegroundVolumeUp) ||
-			   Matches(hotkeys.ForegroundVolumeDown) ||
-			   Matches(hotkeys.ForegroundMute) ||
-			   hotkeys.Apps.Any(app => Matches(app.VolumeUp) || Matches(app.VolumeDown) || Matches(app.Mute)) ||
-			   hotkeys.DefaultDevices.Any(device => Matches(device.Hotkey)) ||
-			   hotkeys.System.Any(system => Matches(system.Replacement));
+		foreach(var app in hotkeys.Apps)
+			if(key.Equals(app.VolumeUp) || key.Equals(app.VolumeDown) || key.Equals(app.Mute))
+				yield return (app.ProcessName, null);
+
+		foreach(var device in hotkeys.DefaultDevices)
+			if(key.Equals(device.Hotkey))
+				yield return string.IsNullOrEmpty(device.DeviceName) ? (null, "Nav_Devices") : (device.DeviceName, null);
+
+		if(key.Equals(hotkeys.DeviceVolumeUp) || key.Equals(hotkeys.DeviceVolumeDown) || key.Equals(hotkeys.DeviceMute))
+			yield return (null, "Hotkeys_MasterVolume");
+		if(key.Equals(hotkeys.ForegroundVolumeUp) || key.Equals(hotkeys.ForegroundVolumeDown) || key.Equals(hotkeys.ForegroundMute))
+			yield return (null, "AppHotkeys_Foreground");
+		if(key.Equals(hotkeys.OpenMixer))
+			yield return (null, "Tray_OpenMixer");
+		if(hotkeys.System.Any(system => key.Equals(system.Replacement)))
+			yield return (null, "Nav_MediaKeys");
 	}
 }

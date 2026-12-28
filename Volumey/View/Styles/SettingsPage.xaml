@@ -58,7 +58,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:HotKeyBox">
-                    <!-- the box, and under it the message for a combination someone else holds (HotKeyBox.TakenMessage), styled like SettingError -->
+                    <!-- Feedback belongs below the key caps. -->
                     <StackPanel>
                         <Grid>
                             <Border x:Name="ContentBorder"
@@ -132,6 +132,12 @@
                                     BorderThickness="0 0 0 1"
                                     CornerRadius="{TemplateBinding Border.CornerRadius}" />
                         </Grid>
+                        <TextBlock x:Name="SharingNote"
+                                   Margin="0 4 0 0"
+                                   Text="{TemplateBinding SharingNote}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <TextBlock x:Name="TakenMessage"
                                    Margin="0 4 0 0"
                                    Text="{TemplateBinding TakenMessage}"
@@ -140,6 +146,9 @@
                                    Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                     </StackPanel>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="SharingNote" Value="{x:Null}">
+                            <Setter TargetName="SharingNote" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="TakenMessage" Value="{x:Null}">
                             <Setter TargetName="TakenMessage" Property="Visibility" Value="Collapsed" />
                         </Trigger>

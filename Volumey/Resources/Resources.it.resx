@@ -94,8 +94,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>F12 è riservato dal sistema operativo</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>Tasto di scelta rapida già aggiunto</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Volume principale</value>
   </data>
   <data name="Status_Muted" xml:space="preserve">
     <value>Audio disattivato</value>
@@ -625,8 +625,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Si apre dove l'hai lasciato. Disattivata: accanto all'area di notifica.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Già in uso in Volumey</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>Usato anche da {0}.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>In uso da un&apos;altra app</value>

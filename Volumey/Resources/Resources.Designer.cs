@@ -81,9 +81,9 @@ namespace Volumey.Resources {
         /// <summary>
         ///   Looks up a localized string similar to .
         /// </summary>
-        internal static string Error_HotkeyExists {
+        internal static string Hotkeys_MasterVolume {
             get {
-                return ResourceManager.GetString("Error_HotkeyExists", resourceCulture);
+                return ResourceManager.GetString("Hotkeys_MasterVolume", resourceCulture);
             }
         }
         

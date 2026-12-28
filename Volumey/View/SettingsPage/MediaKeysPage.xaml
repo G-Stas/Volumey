@@ -67,7 +67,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <controls:HotKeyBox HotKey="{Binding Hotkey}"
+                                <controls:HotKeyBox ErrorText="{Binding Error, Mode=OneWay}"
+                                                    HotKey="{Binding Hotkey}"
                                                     AutomationProperties.Name="{Binding Name}" />
                                 <TextBlock Text="{Binding Error}" Style="{StaticResource SettingError}" MaxWidth="180" HorizontalAlignment="Left" Margin="0 4 0 0" />
                             </StackPanel>

@@ -94,8 +94,8 @@
     <data name="Error_F12" xml:space="preserve">
     <value>Клавішу F12 зарезервовано системою</value>
   </data>
-    <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>Це сполучення клавіш уже додано</value>
+    <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Загальна гучність</value>
   </data>
     <data name="Status_Muted" xml:space="preserve">
     <value>Звук вимкнено</value>
@@ -625,8 +625,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Відкривається там, де ви його залишили. Вимк.: біля області сповіщень.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Уже використовується у Volumey</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>Також використовується в {0}.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>Використовується іншою програмою</value>

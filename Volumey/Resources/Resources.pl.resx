@@ -94,8 +94,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>Klawisz F12 jest zarezerwowany przez system operacyjny</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>Ten skrót klawiszowy został już dodany</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Głośność główna</value>
   </data>
   <data name="Status_Muted" xml:space="preserve">
     <value>Wyciszono</value>
@@ -625,8 +625,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Otwiera się w miejscu, w którym został zamknięty. Po wyłączeniu: obok obszaru powiadomień.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Ten skrót jest już używany w Volumey</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>Używany również przez {0}.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>Ten skrót jest używany przez inną aplikację</value>
