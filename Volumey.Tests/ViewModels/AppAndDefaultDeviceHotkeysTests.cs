@@ -173,18 +173,16 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 	[TestMethod]
 	public void TheAddDialogShowsAnErrorUnderTheHotkeyThatHasIt()
 	{
-		var taken = new HotKey(Key.M, ModifierKeys.Control);
 		var refused = new HotKey(Key.R, ModifierKeys.Control);
-		Settings.Hotkeys.DeviceMute = taken;
 		ActivateHotkeys();
 		HotkeyManager.Setup(m => m.RegisterHotkey(refused)).Throws(new System.InvalidOperationException("taken by another app"));
 		var spotify = CreateProcess("Spotify");
 		SetDefaultDevice(CreateDevice("1", "Speakers", spotify));
-		var vm = new AppsHotkeysViewModel(Hotkeys, Notifications.Object, AppRouting) { SelectedProcess = spotify, VolumeUp = Up, VolumeDown = taken };
+		var vm = new AppsHotkeysViewModel(Hotkeys, Notifications.Object, AppRouting) { SelectedProcess = spotify, VolumeUp = Up, VolumeDown = Up };
 
 		Assert.IsFalse(vm.TryAddApp());
 		Assert.AreEqual(string.Empty, vm.AddErrors.VolumeUp);
-		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.HotkeyExists], vm.AddErrors.VolumeDown);
+		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.Diff], vm.AddErrors.VolumeDown);
 
 		//a new hotkey in that box clears its error; one the system refuses shows there too
 		vm.VolumeDown = refused;
@@ -220,8 +218,8 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 		ActivateHotkeys();
 		var chrome = CreateProcess("Chrome");
 		SetDefaultDevice(CreateDevice("1", "Speakers", CreateProcess("Spotify"), chrome, CreateProcess("Chrome")));
-		var vm = new AppsHotkeysViewModel(Hotkeys, Notifications.Object, AppRouting) { SelectedProcess = chrome, VolumeUp = Up };
-		vm.TryAddApp(); //fails without the second hotkey, which sets an error
+		var vm = new AppsHotkeysViewModel(Hotkeys, Notifications.Object, AppRouting) { SelectedProcess = chrome, VolumeUp = Up, VolumeDown = Up };
+		Assert.IsFalse(vm.TryAddApp());
 
 		vm.PrepareAddApp();
 
@@ -323,8 +321,6 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 	[TestMethod]
 	public void InvalidHotkeyChangesKeepTheOldHotkeys()
 	{
-		var taken = new HotKey(Key.M, ModifierKeys.Control);
-		Settings.Hotkeys.DeviceMute = taken;
 		Settings.Hotkeys.Apps = new[] { new AppHotkeysEntry { ProcessName = "Spotify", VolumeUp = Up, VolumeDown = Down } };
 		ActivateHotkeys();
 		var spotify = CreateProcess("Spotify");
@@ -337,7 +333,6 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 		foreach(var (hotkey, error) in new[]
 				{
 					(Down, ErrorMessageType.Diff),
-					(taken, ErrorMessageType.HotkeyExists),
 					(new HotKey(Key.F12), ErrorMessageType.F12)
 				})
 		{
@@ -349,7 +344,7 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 		}
 
 		//the hotkey box is told the old hotkey again after each rejected change
-		Assert.AreEqual(3, changes);
+		Assert.AreEqual(2, changes);
 		Assert.AreEqual(Up, Settings.Hotkeys.Apps.Single().VolumeUp);
 		Assert.IsTrue(spotify.AnyHotkeyRegistered);
 		HotkeyManager.Verify(m => m.UnregisterHotkey(It.IsAny<HotKey>()), Times.Never);
@@ -506,7 +501,7 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 	}
 
 	[TestMethod]
-	public void AHotkeyCannotBeUsedForTwoDevices()
+	public void TwoDevicesCanShareAHotkey()
 	{
 		ActivateHotkeys();
 		SetDefaultDevice(CreateDevice("1", "Speakers"));
@@ -519,12 +514,8 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 		speakers.Hotkey = Switch;
 		speakers.HotkeyRegistered = true;
 
-		Assert.IsFalse(speakers.HotkeyRegistered);
-		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.HotkeyExists], speakers.ErrorMessage);
-		//a new hotkey clears the error
-		speakers.Hotkey = Up;
-		Assert.AreEqual(string.Empty, speakers.ErrorMessage);
-		Assert.HasCount(1, Settings.Hotkeys.DefaultDevices);
+		Assert.IsTrue(speakers.HotkeyRegistered);
+		Assert.HasCount(2, Settings.Hotkeys.DefaultDevices);
 	}
 
 	[TestMethod]
@@ -914,7 +905,7 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 	}
 
 	[TestMethod]
-	public void MediaKeyRejectsAHotkeyInUseAndKeepsItsOwn()
+	public void MediaKeysCanShareAHotkey()
 	{
 		ActivateHotkeys();
 		var vm = new SystemHotkeysViewModel(Hotkeys);
@@ -923,12 +914,9 @@ public class AppAndDefaultDeviceHotkeysTests : ViewModelTestBase
 
 		vm.Keys[1].Hotkey = Switch;
 
-		Assert.AreEqual(Up, vm.Keys[1].Hotkey);
-		StringAssert.StartsWith(vm.Keys[1].Error, Switch.ToString());
+		Assert.AreEqual(Switch, vm.Keys[1].Hotkey);
 		Assert.HasCount(2, Settings.Hotkeys.System);
-		HotkeyManager.Verify(m => m.UnregisterHotkey(It.IsAny<HotKey>()), Times.Never);
-
-		vm.Keys[1].Hotkey = Down;
+		HotkeyManager.Verify(m => m.UnregisterHotkey(Up), Times.Once);
 		Assert.AreEqual(string.Empty, vm.Keys[1].Error);
 	}
 

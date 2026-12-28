@@ -372,8 +372,6 @@ public sealed class HotkeyService : IHotkeyService
 			return ErrorMessageType.OpenReg;
 		if(hotkey.ModifierKeys == ModifierKeys.None && hotkey.Key == Key.F12)
 			return ErrorMessageType.F12;
-		if(SettingsProvider.HotkeyExists(hotkey))
-			return ErrorMessageType.HotkeyExists;
 		return ErrorMessageType.None;
 	}
 
@@ -386,8 +384,6 @@ public sealed class HotkeyService : IHotkeyService
 			return ErrorMessageType.F12;
 		if(up.Equals(down))
 			return ErrorMessageType.Diff;
-		if(SettingsProvider.HotkeysExist(up, down))
-			return ErrorMessageType.HotkeyExists;
 		return ErrorMessageType.None;
 	}
 

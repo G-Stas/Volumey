@@ -186,7 +186,15 @@ public sealed partial class DeviceVolumeHotkeysViewModel : HotkeyViewModel
 		var up = VolumeUp;
 		var down = VolumeDown;
 
-		VolumeErrors.Set(hotkeys.CheckHotkeysPair(up, down));
+		var errors = hotkeys.CheckHotkeysPair(up, down);
+		if(muteHotkeyRegistered)
+		{
+			if(Equals(up, MuteKey))
+				errors.up = ErrorMessageType.Diff;
+			if(Equals(down, MuteKey))
+				errors.down = ErrorMessageType.Diff;
+		}
+		VolumeErrors.Set(errors);
 		if(VolumeErrors.Any)
 			return false;
 
@@ -232,6 +240,8 @@ public sealed partial class DeviceVolumeHotkeysViewModel : HotkeyViewModel
 	{
 		var key = MuteKey;
 		var error = key == null ? ErrorMessageType.Missing : hotkeys.HotkeyIsValid(key);
+		if(volumeHotkeysRegistered && key != null && (key.Equals(VolumeUp) || key.Equals(VolumeDown)))
+			error = ErrorMessageType.Diff;
 		SetMuteError(error);
 		if(error != ErrorMessageType.None)
 			return false;

@@ -92,7 +92,7 @@ public class HotkeyServiceTests
 	}
 
 	[TestMethod]
-	public void ForegroundAndMediaHotkeysCountAsTaken()
+	public void ForegroundAndMediaHotkeysCountAsSaved()
 	{
 		var settings = new VolumeySettings();
 		settings.Hotkeys.ForegroundVolumeUp = Shared;
@@ -101,8 +101,8 @@ public class HotkeyServiceTests
 		SettingsProvider.UseSettings(settings);
 		try
 		{
-			Assert.AreEqual(ErrorMessageType.HotkeyExists, service.HotkeyIsValid(Shared));
-			Assert.AreEqual(ErrorMessageType.HotkeyExists, service.HotkeyIsValid(Other));
+			Assert.IsTrue(SettingsProvider.HotkeyExists(Shared));
+			Assert.IsTrue(SettingsProvider.HotkeyExists(Other));
 			Assert.AreEqual(ErrorMessageType.None, service.HotkeyIsValid(Taken));
 		}
 		finally

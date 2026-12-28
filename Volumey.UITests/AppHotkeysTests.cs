@@ -190,15 +190,11 @@ public class AppHotkeysTests : UiTest
 		const string app = "VolumeyUiNotRunning";
 		var up = Combo.F(17);
 		var down = Combo.F(18);
-		var mediaKey = Combo.F(19);
-		//shared mode: a duplicate reaches the box as keys and is rejected by the check, not by Windows
-		var settings = SavedAppSettings(app, up, down, shareKeys: true);
-		settings["Hotkeys"]!["System"] = new JsonArray(new JsonObject { ["SystemKey"] = "MediaPlayPause", ["Replacement"] = HotkeyJson(mediaKey) });
-		OpenPage(settings);
+		OpenPage(SavedAppSettings(app, up, down, shareKeys: true));
 
-		Settings.TypeHotkey(AppBox(app, "up"), mediaKey);
+		Settings.TypeHotkey(AppBox(app, "up"), down);
 
-		Assert.IsTrue(Settings.ShowsText("F19: " + ErrorExists), "no error naming the duplicate");
+		Assert.IsTrue(Settings.ShowsText("F18: " + ErrorDiffer), "no error naming the duplicate");
 		Assert.IsTrue(IsHotkey(SavedApp(App.ReadSettings(), app)?["VolumeUp"], up), "the duplicate was saved");
 		Assert.IsTrue(Eventually(() => AppBox(app, "up").AsTextBox().Text.EndsWith("F17")), "the old hotkey isn't back in the box");
 	}
