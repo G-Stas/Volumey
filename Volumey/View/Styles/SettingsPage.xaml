@@ -37,6 +37,17 @@
     <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Width" Value="220" />
     </Style>
+    <Style x:Key="SettingsNumberBox" TargetType="ui:NumberBox" BasedOn="{StaticResource {x:Type ui:NumberBox}}">
+        <Setter Property="Width" Value="140" />
+        <Setter Property="Minimum" Value="1" />
+        <Setter Property="SmallChange" Value="1" />
+        <Setter Property="LargeChange" Value="5" />
+        <Setter Property="MaxDecimalPlaces" Value="0" />
+        <Setter Property="SpinButtonPlacementMode" Value="Inline" />
+        <Setter Property="ClearButtonEnabled" Value="False" />
+        <Setter Property="controls:DigitsOnly.IsEnabled" Value="True" />
+        <Setter Property="controls:NumberBoxCommit.IsEnabled" Value="True" />
+    </Style>
     <!-- a key cap in a hotkey box; the elevation border is darker at the bottom, like a key -->
     <Style x:Key="KeyCap" TargetType="Border">
         <Setter Property="Height" Value="22" />
