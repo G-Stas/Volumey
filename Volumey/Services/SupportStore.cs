@@ -69,6 +69,9 @@ internal sealed class SupportStore : ISupportStore
 		return decimal.TryParse(number, NumberStyles.Number, CultureInfo.InvariantCulture, out var value) ? value : decimal.MaxValue;
 	}
 
+	internal static bool IsMissingStartupAccount(bool atStartup, Exception? error)
+		=> atStartup && error?.HResult == unchecked((int)0x80070525);
+
 #if(STORE)
 	public async Task<IReadOnlyList<SupportTier>> GetTiersAsync()
 	{
@@ -97,7 +100,7 @@ internal sealed class SupportStore : ISupportStore
 				//the payment went through whatever happens to the report; an unreported one is reported at the next launch
 				try
 				{
-					await FulfillAsync(context, tier.StoreId);
+					await FulfillAsync(context, tier.StoreId, atStartup: false);
 				}
 				catch(Exception e)
 				{
@@ -115,16 +118,17 @@ internal sealed class SupportStore : ISupportStore
 	{
 		var context = StoreContext.GetDefault();
 		foreach(var tier in tiers)
-			await FulfillAsync(context, tier.StoreId);
+			await FulfillAsync(context, tier.StoreId, atStartup: true);
 	}
 
 	//there is nothing to hand over for a donation: the balance is reported as used up at once
-	private static async Task FulfillAsync(StoreContext context, string storeId)
+	private static async Task FulfillAsync(StoreContext context, string storeId, bool atStartup)
 	{
 		var balance = await context.GetConsumableBalanceRemainingAsync(storeId);
 		if(balance.Status != StoreConsumableStatus.Succeeded)
 		{
-			Logger.Warn($"The Store didn't return the balance of {storeId}: {balance.Status}", balance.ExtendedError);
+			if(!IsMissingStartupAccount(atStartup, balance.ExtendedError))
+				Logger.Warn($"The Store didn't return the balance of {storeId}: {balance.Status}", balance.ExtendedError);
 			return;
 		}
 		if(balance.BalanceRemaining == 0)

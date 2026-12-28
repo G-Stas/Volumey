@@ -8,6 +8,16 @@ namespace Volumey.Tests;
 public class SupportStoreTests
 {
 	[TestMethod]
+	public void OnlyMissingAccountsAtStartupAreQuiet()
+	{
+		var missing = new System.Runtime.InteropServices.COMException("missing", unchecked((int)0x80070525));
+		Assert.IsTrue(SupportStore.IsMissingStartupAccount(true, missing));
+		Assert.IsFalse(SupportStore.IsMissingStartupAccount(false, missing));
+		Assert.IsFalse(SupportStore.IsMissingStartupAccount(true, new System.TimeoutException()));
+		Assert.IsFalse(SupportStore.IsMissingStartupAccount(true, null));
+	}
+
+	[TestMethod]
 	[DataRow("4.99", 4.99)]
 	[DataRow("4,99", 4.99)]
 	[DataRow("$4.99", 4.99)]
