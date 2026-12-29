@@ -23,6 +23,12 @@ public sealed partial class MixerView
 		DataContextChanged += (_, _) => Watch((DataContext as MainViewModel)?.Devices);
 	}
 
+	private void OpenHiddenApps(object sender, RoutedEventArgs e)
+	{
+		if(devices != null)
+			devices.HiddenApps.IsOpen = true;
+	}
+
 	private void Watch(DeviceProviderViewModel? newDevices)
 	{
 		if(devices != null)

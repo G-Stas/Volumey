@@ -709,4 +709,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>La compra no se completó. Inténtalo de nuevo más tarde.</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>Ocultar aplicación</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>Aplicaciones ocultas</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>Inactiva</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>Sonidos del sistema</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>Aplicaciones ocultas ({0})</value>
+  </data>
 </root>

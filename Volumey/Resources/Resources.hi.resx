@@ -709,4 +709,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>खरीदारी पूरी नहीं हो सकी। कृपया बाद में फिर कोशिश करें।</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>ऐप छिपाएँ</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>छिपे हुए ऐप</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>दिखाएँ</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>निष्क्रिय</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>सिस्टम ध्वनियाँ</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>छिपे हुए ऐप ({0})</value>
+  </data>
 </root>

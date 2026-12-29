@@ -13,6 +13,8 @@
              controls:VolumeSlider.ShowsLevel="{Binding Meters.ShowLevels}">
     <UserControl.Resources>
         <converters:DeviceViewPositionToDockConverter x:Key="DeviceViewPositionConverter"/>
+        <converters:CollectionCountToVisibilityConverter x:Key="HasHiddenApps" CountLimit="0" />
+        <converters:LocalizedFormatConverter x:Key="HiddenAppsLabel" />
     </UserControl.Resources>
 
     <DockPanel>
@@ -72,10 +74,53 @@
                 Margin="16 0"
                 Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
 
-        <TextBlock DockPanel.Dock="Top"
-                   Text="{lc:Localization Mixer_Apps}"
-                   FontWeight="SemiBold"
-                   Margin="16 12 16 4" />
+        <Grid x:Name="AppsHeader" DockPanel.Dock="Top" Margin="16 4 16 0" DataContext="{Binding Devices.HiddenApps}">
+            <TextBlock Text="{lc:Localization Mixer_Apps}" FontWeight="SemiBold" Margin="0 8 0 4" />
+            <ui:Button HorizontalAlignment="Right" Appearance="Transparent" BorderThickness="0" Padding="6 2"
+                       AutomationProperties.AutomationId="HiddenAppsButton"
+                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                       Visibility="{Binding Count, Converter={StaticResource HasHiddenApps}}"
+                       Click="OpenHiddenApps">
+                <ui:Button.Content>
+                    <MultiBinding Converter="{StaticResource HiddenAppsLabel}" ConverterParameter="Mixer_HiddenCount">
+                        <Binding Path="Count" />
+                        <Binding Source="{x:Static lc:TranslationSource.Instance}" Path="CurrentCulture" />
+                    </MultiBinding>
+                </ui:Button.Content>
+            </ui:Button>
+            <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=AppsHeader}"
+                   StaysOpen="False" AllowsTransparency="True" IsOpen="{Binding IsOpen, Mode=TwoWay}">
+                <Border Width="{Binding ActualWidth, ElementName=AppsHeader}" Padding="14" CornerRadius="8"
+                        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                        BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{lc:Localization Mixer_HiddenApps}" FontWeight="SemiBold" FontSize="18" Margin="0 0 0 8" />
+                        <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Entries}" AutomationProperties.AutomationId="HiddenAppsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0 1 0 0" Padding="0 6 14 6">
+                                            <DockPanel>
+                                                <ui:Button DockPanel.Dock="Right" Margin="8 0 0 0"
+                                                           AutomationProperties.AutomationId="UnhideAppButton"
+                                                           Content="{lc:Localization Mixer_Unhide}"
+                                                           Command="{Binding DataContext.UnhideCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                           CommandParameter="{Binding}" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                                    <TextBlock Style="{StaticResource Caption}" Text="{lc:Localization Mixer_Inactive}"
+                                                               Visibility="{Binding IsInactive, Converter={StaticResource BoolToVisibility}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
 
         <!-- the notice after an app was moved to another device, above the bottom bar: the list gives it the room while it shows -->
         <ui:SnackbarPresenter x:Name="Notices"

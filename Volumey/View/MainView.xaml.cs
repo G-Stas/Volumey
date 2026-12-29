@@ -552,6 +552,7 @@ public sealed partial class MainView
 		bool isVisible = (bool)e.NewValue;
 		if(!isVisible)
 		{
+			devices.HiddenApps.IsOpen = false;
 			placed = false;
 			if(requiresCloak)
 			{
@@ -1003,6 +1004,12 @@ public sealed partial class MainView
 		switch(e.Key)
 		{
 			case Key.Escape:
+				if(devices.HiddenApps.IsOpen)
+				{
+					devices.HiddenApps.IsOpen = false;
+					e.Handled = true;
+					return;
+				}
 				Close();
 				break;
 			case Key.Up:

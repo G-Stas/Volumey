@@ -22,6 +22,8 @@ public sealed partial class DeviceProviderViewModel : ObservableObject
 
 	public IDeviceProvider DeviceProvider { get; }
 
+	public HiddenAppsViewModel HiddenApps { get; }
+
 	private readonly IAppRouting? appRouting;
 
 	/// <summary>The notice at the bottom of the mixer after a move; null when none is shown</summary>
@@ -33,6 +35,7 @@ public sealed partial class DeviceProviderViewModel : ObservableObject
 	internal DeviceProviderViewModel(IDeviceProvider deviceProvider, IAppShell shell, IAppRouting? appRouting = null)
 	{
 		DeviceProvider = deviceProvider;
+		HiddenApps = new HiddenAppsViewModel(deviceProvider);
 		this.appRouting = appRouting;
 		DeviceProvider.DeviceDisabled += OnDeviceDisabled;
 		DeviceProvider.DefaultDeviceChanged += OnDefaultDeviceSwitched;

@@ -13,11 +13,9 @@
     <UserControl.Resources>
         <!-- visible unless the app has exactly one session -->
         <converters:CollectionCountToVisibilityConverter CountLimit="1" x:Key="SeveralSessionsToVisibility"/>
-        <converters:MultipleVisibilityToSingleVisibilityConverter x:Key="AllVisible"/>
         <converters:AppCanMoveConverter x:Key="AppCanMove"/>
         <converters:AppOutputOptionConverter x:Key="OptionPart"/>
         <converters:LocalizedFormatConverter x:Key="LocalizedFormat"/>
-        <converters:AppOpensConverter x:Key="AppOpens"/>
         <converters:InverseBoolConverter x:Key="InverseBool"/>
         <converters:EnumNameConverter x:Key="EnumName"/>
 
@@ -188,8 +186,7 @@
         </Style>
     </UserControl.Resources>
 
-    <ItemsControl x:Name="ItemsControl"
-                  ItemsSource="{Binding SelectedDevice.Processes}">
+    <ItemsControl x:Name="ItemsControl">
         <!-- a row's name for screen readers; without it they read the item's type name -->
         <ItemsControl.ItemContainerStyle>
             <Style TargetType="ContentPresenter">
@@ -222,17 +219,10 @@
                                        Width="24"
                                        Height="24"
                                        RenderOptions.BitmapScalingMode="HighQuality" />
-                                <!-- the expand badge of an app that opens: one that can be moved, or has several sessions -->
-                                <Border x:Name="OpensBadge" Width="16" Height="16" CornerRadius="8"
+                                <Border Width="16" Height="16" CornerRadius="8"
                                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0 0 2 2"
                                         Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
                                         BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="1">
-                                    <Border.Visibility>
-                                        <MultiBinding Converter="{StaticResource AppOpens}">
-                                            <Binding Path="IsSystemSounds" />
-                                            <Binding Path="Sessions.Count" />
-                                        </MultiBinding>
-                                    </Border.Visibility>
                                     <!-- the toggle's own template sets no text color, so the theme's is given here (otherwise it's black on dark) -->
                                     <ui:SymbolIcon FontSize="10" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
                                         <ui:SymbolIcon.Style>
@@ -345,16 +335,12 @@
                         </ui:Button>
                     </Grid>
 
-                    <!-- the opened app: its device box, then its sessions when it has several -->
+                    <!-- the opened app: routing, volume lock, visibility and individual sessions -->
                     <Border Margin="57 0 16 4"
                             BorderThickness="1 0 0 0"
                             BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
                         <Border.Visibility>
-                            <MultiBinding Converter="{StaticResource AllVisible}">
-                                <Binding ElementName="Expand" Path="IsChecked" Converter="{StaticResource BoolToVisibility}"/>
-                                <!-- the app opens: the same condition as its expand badge -->
-                                <Binding ElementName="OpensBadge" Path="Visibility" />
-                            </MultiBinding>
+                            <Binding ElementName="Expand" Path="IsChecked" Converter="{StaticResource BoolToVisibility}" />
                         </Border.Visibility>
                         <StackPanel>
                             <DockPanel Margin="16 2 0 6">
@@ -411,6 +397,13 @@
                                          AutomationProperties.AutomationId="AppVolumeLockBar"
                                          AutomationProperties.LabeledBy="{Binding ElementName=LockLabel}" />
                             </StackPanel>
+                            <ui:Button Margin="16 2 0 6"
+                                       HorizontalAlignment="Left"
+                                       AutomationProperties.AutomationId="HideAppButton"
+                                       Icon="{ui:SymbolIcon EyeOff20}"
+                                       Content="{lc:Localization Mixer_HideApp}"
+                                       Command="{Binding DataContext.HiddenApps.HideCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       CommandParameter="{Binding}" />
                             <ItemsControl ItemsSource="{Binding Sessions}"
                                           Visibility="{Binding Sessions.Count, Converter={StaticResource SeveralSessionsToVisibility}}">
                                 <ItemsControl.ItemContainerStyle>

@@ -5,6 +5,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using Volumey.Model;
 using Volumey.ViewModel;
 
@@ -31,18 +32,38 @@ public sealed partial class SessionsListView
 		if(watched != null)
 		{
 			watched.PropertyChanged -= OnDevicesPropertyChanged;
+			watched.HiddenApps.PropertyChanged -= OnHiddenAppsChanged;
 			watched.DeviceProvider.ActiveDevices.CollectionChanged -= OnActiveDevicesChanged;
 		}
 		watched = devices;
 		if(devices != null)
 		{
 			devices.PropertyChanged += OnDevicesPropertyChanged;
+			devices.HiddenApps.PropertyChanged += OnHiddenAppsChanged;
 			devices.DeviceProvider.ActiveDevices.CollectionChanged += OnActiveDevicesChanged;
 		}
+		ShowDevice();
+	}
+
+	//A private view keeps the device's collection and its default view intact for other consumers.
+	private void ShowDevice()
+	{
+		(ItemsControl.ItemsSource as ListCollectionView)?.DetachFromSourceCollection();
+		ItemsControl.ItemsSource = watched is { SelectedDevice: { } device } devices
+			? new ListCollectionView(device.Processes) { Filter = item => !devices.HiddenApps.IsHidden((AudioProcessModel)item) }
+			: null;
+	}
+
+	private void OnHiddenAppsChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if(e.PropertyName == nameof(HiddenAppsViewModel.Count))
+			(ItemsControl.ItemsSource as ListCollectionView)?.Refresh();
 	}
 
 	private void OnDevicesPropertyChanged(object? sender, PropertyChangedEventArgs e)
 	{
+		if(e.PropertyName == nameof(DeviceProviderViewModel.SelectedDevice))
+			ShowDevice();
 		if(e.PropertyName == nameof(DeviceProviderViewModel.DefaultDevice))
 			FillAll();
 	}
