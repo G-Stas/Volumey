@@ -54,9 +54,15 @@ public class HiddenAppsTests : UiTest
 		Assert.IsNull(Row(name), "An external volume change revealed the hidden app");
 
 		Unhide(name);
-		Assert.AreEqual(mode, SelectedMode(LockBar(Expand(name))), "Restoring the row changed its lock mode");
 		Audio.SetSessionVolume(player.Process.Id, 20);
 		Assert.AreEqual(40, Audio.WaitFor(() => player.Volume, 40, 5000), "The restored app lost its volume lock");
+		App.WaitForSettings(s => s["General"]?["HiddenApps"]?.AsArray().Count == 0, "empty hidden list");
+		var saved = App.ReadSettings()["General"]?["LockedAppVolumes"]?.AsArray()
+			.FirstOrDefault(entry => entry?["AppName"]?.GetValue<string>() == name);
+		if(mode == "Always")
+			Assert.AreEqual(40, saved?["Volume"]?.GetValue<int>(), "Restoring the row lost the persistent lock");
+		else
+			Assert.IsNull(saved, "Restoring the row made a temporary lock persistent");
 	}
 
 	private static AutomationElement LockBar(AutomationElement row)
