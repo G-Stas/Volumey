@@ -1,8 +1,13 @@
+using System;
 using System.Globalization;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using Volumey.CoreAudioWrapper.Wrapper;
 using Volumey.Localization;
+using Volumey.Model;
 using Volumey.ViewModel;
+using Volumey.ViewModel.Settings;
 
 namespace Volumey.Tests.ViewModels;
 
@@ -35,6 +40,52 @@ public class HiddenAppsTests : ViewModelTestBase
 		restored.UnhideCommand.Execute(restored.Entries.Single());
 		Assert.IsFalse(restored.IsOpen);
 		Assert.IsFalse(new HiddenAppsViewModel(DeviceProvider.Object).IsHidden(first));
+	}
+
+	[TestMethod]
+	[DataRow(VolumeLockMode.Off)]
+	[DataRow(VolumeLockMode.UntilClosed)]
+	[DataRow(VolumeLockMode.Always)]
+	public void OneHiddenEntryKeepsEverySessionIncludingNewArrivals(VolumeLockMode mode)
+	{
+		var app = CreateProcess("Player", 40, withSession: false);
+		app.Lock.RunWork = work => work();
+		Mock<IAudioSessionStateNotifications> Join(uint id)
+		{
+			var events = new Mock<IAudioSessionStateNotifications>();
+			app.AddSession(new AudioSessionModel(false, 40, $"session-{id}", id, app.Name, app.FilePath,
+				Guid.Empty, new Mock<IAudioSessionVolume>().Object, events.Object));
+			return events;
+		}
+
+		var first = Join(app.ProcessId);
+		var second = Join(app.ProcessId + 1);
+		SetDefaultDevice(CreateDevice("a", "One", app));
+		_ = new AppVolumeLockViewModel(DeviceProvider.Object, AppRouting, (_, _) => true);
+		app.Lock.Mode = mode;
+		var hidden = new HiddenAppsViewModel(DeviceProvider.Object);
+		hidden.HideCommand.Execute(app);
+		hidden.IsOpen = true;
+		var third = Join(app.ProcessId + 2);
+		Assert.IsTrue(hidden.IsHidden(app));
+		Assert.IsFalse(hidden.Entries.Single().IsInactive);
+		Assert.AreEqual("Player", Settings.General.HiddenApps.Single());
+		var sessions = app.Sessions.ToArray();
+		Assert.HasCount(3, sessions);
+
+		first.Raise(m => m.VolumeChanged += null, new VolumeChangedEventArgs(25, false));
+		second.Raise(m => m.VolumeChanged += null, new VolumeChangedEventArgs(65, false));
+		third.Raise(m => m.VolumeChanged += null, new VolumeChangedEventArgs(45, false));
+		int[] expected = mode == VolumeLockMode.Off ? [25, 65, 45] : [40, 40, 40];
+		CollectionAssert.AreEqual(expected, app.Sessions.Select(s => s.Volume).ToArray());
+
+		hidden.UnhideCommand.Execute(hidden.Entries.Single());
+		Assert.IsFalse(hidden.IsHidden(app));
+		Assert.IsEmpty(Settings.General.HiddenApps);
+		Assert.AreEqual(mode, app.Lock.Mode);
+		CollectionAssert.AreEqual(sessions, app.Sessions.ToArray());
+		CollectionAssert.AreEqual(expected, app.Sessions.Select(s => s.Volume).ToArray());
+		Assert.AreEqual(expected.Max(), app.Volume);
 	}
 
 	[TestMethod]

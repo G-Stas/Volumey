@@ -62,6 +62,62 @@ public class HiddenAppsTests : MixerRowTest
 
 	[TestMethod]
 	[TestCategory("Audio")]
+	[DataRow("Off")]
+	[DataRow("Until closed")]
+	[DataRow("Always")]
+	public void HidingGroupedSessionsAlsoHidesNewSessionsAndRestoresEverySlider(string mode)
+	{
+		const string exe = "VolumeyUiHiddenSessions";
+		var first = Later(TestAudioApp.Start(exe));
+		var second = Later(TestAudioApp.Start(exe));
+		string name = first.DisplayName;
+		StartMixer();
+		SetOpen(name, true);
+		Assert.IsTrue(Eventually(() => Sliders(name).Length == 3), "Expected one app slider and two sessions");
+		Slider(name).Patterns.RangeValue.Pattern.SetValue(40);
+		Assert.IsTrue(Eventually(() => first.Volume == 40 && second.Volume == 40));
+		if(mode != "Off")
+			PickLock(name, mode);
+		Hide(name);
+
+		//A new session inherits the app volume. Wait for that change before checking the hidden row.
+		var third = Later(TestAudioApp.Start(exe, volume: TestAudioApp.StartVolume.FullNotWaited));
+		Assert.AreEqual(40, Audio.WaitFor(() => third.Volume, 40, 5000), "The third session did not join the hidden app");
+		Assert.IsNull(FindRow(name));
+		Assert.AreEqual("Hidden apps (1)", Header()?.Name);
+
+		Audio.SetSessionVolume(first.Process.Id, 25);
+		Audio.SetSessionVolume(second.Process.Id, 65);
+		Audio.SetSessionVolume(third.Process.Id, 45);
+		int[] expected = mode == "Off" ? [25, 65, 45] : [40, 40, 40];
+		bool VolumesMatch() => first.Volume == expected[0] && second.Volume == expected[1] && third.Volume == expected[2];
+		Assert.IsTrue(Eventually(VolumesMatch, 5000), "Unexpected session volumes while hidden");
+		Assert.IsNull(FindRow(name));
+
+		RestoreOnlyRunningApp(name);
+		Assert.AreEqual(mode, LockMode(LockBar(name)));
+		Assert.IsTrue(Eventually(() =>
+		{
+			var sliders = Sliders(name);
+			return sliders.Length == 4 && SliderValue(sliders[0]) == expected.Max()
+				&& sliders.Skip(1).Select(SliderValue).Order().SequenceEqual(expected.Order());
+		}), "The restored row must show the loudest volume and all three session volumes");
+		Assert.IsTrue(VolumesMatch(), "Restoring the row changed a session's volume");
+
+		Audio.SetSessionVolume(third.Process.Id, 80);
+		int expectedThird = mode == "Off" ? 80 : 40;
+		Assert.AreEqual(expectedThird, Audio.WaitFor(() => third.Volume, expectedThird, 5000));
+		Assert.AreEqual(expected[0], first.Volume);
+		Assert.AreEqual(expected[1], second.Volume);
+	}
+
+	private AutomationElement[] Sliders(string name)
+		=> Row(name).FindAllDescendants(cf => cf.ByControlType(ControlType.Slider).And(cf.ByName(name)));
+
+	private static int SliderValue(AutomationElement slider) => (int)Math.Round(slider.Patterns.RangeValue.Pattern.Value.Value);
+
+	[TestMethod]
+	[TestCategory("Audio")]
 	public void HidingAndRestoringKeepsOtherRowsExpanded()
 	{
 		var player = Later(TestAudioApp.Start("VolumeyUiExpanded"));
