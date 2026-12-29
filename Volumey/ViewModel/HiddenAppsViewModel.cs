@@ -1,7 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -32,8 +34,7 @@ public sealed partial class HiddenAppsViewModel : ObservableObject
 	[ObservableProperty]
 	public partial bool IsOpen { get; set; }
 
-	[ObservableProperty]
-	public partial IReadOnlyList<HiddenApp> Entries { get; private set; } = [];
+	public ObservableCollection<HiddenApp> Entries { get; } = [];
 
 	internal bool IsHidden(AudioProcessModel app) => app.IsSystemSounds ? settings.HideSystemSounds : names.Contains(app.Name);
 
@@ -44,7 +45,9 @@ public sealed partial class HiddenAppsViewModel : ObservableObject
 			settings.HideSystemSounds = true;
 		else if(names.Add(app.Name))
 			settings.HiddenApps = names.ToArray();
-		Changed();
+		OnPropertyChanged(nameof(Count));
+		if(IsOpen)
+			Refresh();
 	}
 
 	[RelayCommand]
@@ -54,27 +57,29 @@ public sealed partial class HiddenAppsViewModel : ObservableObject
 			settings.HideSystemSounds = false;
 		else if(names.Remove(entry.Name))
 			settings.HiddenApps = names.ToArray();
-		Changed();
-	}
-
-	private void Changed()
-	{
+		Entries.Remove(entry);
 		if(Count == 0)
 			IsOpen = false;
 		OnPropertyChanged(nameof(Count));
-		if(IsOpen)
-			Refresh();
 	}
 
 	//Only the open flyout needs to track which hidden apps still have audio sessions.
 	partial void OnIsOpenChanged(bool value)
 	{
 		if(value)
+		{
 			devices.ActiveDevices.CollectionChanged += OnDevicesChanged;
+			TranslationSource.Instance.PropertyChanged += OnLanguageChanged;
+		}
 		else
+		{
 			devices.ActiveDevices.CollectionChanged -= OnDevicesChanged;
+			TranslationSource.Instance.PropertyChanged -= OnLanguageChanged;
+		}
 		WatchDevices();
 	}
+
+	private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e) => Refresh();
 
 	private void OnDevicesChanged(object? sender, NotifyCollectionChangedEventArgs e) => WatchDevices();
 
@@ -85,7 +90,7 @@ public sealed partial class HiddenAppsViewModel : ObservableObject
 		watched.Clear();
 		if(!IsOpen)
 		{
-			Entries = [];
+			Entries.Clear();
 			return;
 		}
 		watched.AddRange(devices.ActiveDevices);
@@ -107,6 +112,15 @@ public sealed partial class HiddenAppsViewModel : ObservableObject
 			string name = sounds?.Name ?? settings.SystemSoundsName ?? TranslationSource.Instance["Mixer_SystemSounds"] ?? string.Empty;
 			entries.Add(new HiddenApp(name, true, sounds == null));
 		}
-		Entries = entries.OrderBy(entry => entry.IsInactive).ThenBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+		var sorted = entries.OrderBy(entry => entry.IsInactive).ThenBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase);
+		int index = 0;
+		foreach(var entry in sorted)
+		{
+			if(index == Entries.Count)
+				Entries.Add(entry);
+			else if(Entries[index] != entry)
+				Entries[index] = entry;
+			index++;
+		}
 	}
 }

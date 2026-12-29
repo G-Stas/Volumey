@@ -1,11 +1,12 @@
 ﻿#nullable enable
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using Volumey.Model;
 using Volumey.ViewModel;
 
@@ -16,11 +17,14 @@ public sealed partial class SessionsListView
 	//the apps' device boxes on screen, with the app each one shows
 	private readonly Dictionary<ComboBox, AudioProcessModel> outputBoxes = new();
 	private DeviceProviderViewModel? watched;
+	private readonly ObservableCollection<AudioProcessModel> visible = [];
+	private OutputDeviceModel? selected;
 	private bool filling;
 
 	public SessionsListView()
 	{
 		InitializeComponent();
+		ItemsControl.ItemsSource = visible;
 		DataContextChanged += (_, _) => Watch(DataContext as DeviceProviderViewModel);
 	}
 
@@ -45,19 +49,55 @@ public sealed partial class SessionsListView
 		ShowDevice();
 	}
 
-	//A private view keeps the device's collection and its default view intact for other consumers.
 	private void ShowDevice()
 	{
-		(ItemsControl.ItemsSource as ListCollectionView)?.DetachFromSourceCollection();
-		ItemsControl.ItemsSource = watched is { SelectedDevice: { } device } devices
-			? new ListCollectionView(device.Processes) { Filter = item => !devices.HiddenApps.IsHidden((AudioProcessModel)item) }
-			: null;
+		if(selected != null)
+			selected.Processes.CollectionChanged -= OnProcessesChanged;
+		selected = watched?.SelectedDevice;
+		if(selected != null)
+			selected.Processes.CollectionChanged += OnProcessesChanged;
+		UpdateRows();
+	}
+
+	private void OnProcessesChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateRows();
+
+	//A collection reset would recreate the other rows and lose their expanded state.
+	private void UpdateRows()
+	{
+		if(selected == null || watched == null)
+		{
+			visible.Clear();
+			return;
+		}
+
+		var hidden = watched.HiddenApps;
+		var rows = selected.Processes.Where(app => !hidden.IsHidden(app)).ToHashSet();
+		for(int i = visible.Count - 1; i >= 0; i--)
+		{
+			if(!rows.Contains(visible[i]))
+				visible.RemoveAt(i);
+		}
+		int index = 0;
+		foreach(var app in selected.Processes)
+		{
+			if(!rows.Contains(app))
+				continue;
+			if(index == visible.Count || visible[index] != app)
+			{
+				int previous = visible.IndexOf(app);
+				if(previous < 0)
+					visible.Insert(index, app);
+				else
+					visible.Move(previous, index);
+			}
+			index++;
+		}
 	}
 
 	private void OnHiddenAppsChanged(object? sender, PropertyChangedEventArgs e)
 	{
 		if(e.PropertyName == nameof(HiddenAppsViewModel.Count))
-			(ItemsControl.ItemsSource as ListCollectionView)?.Refresh();
+			UpdateRows();
 	}
 
 	private void OnDevicesPropertyChanged(object? sender, PropertyChangedEventArgs e)
