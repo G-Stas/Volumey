@@ -91,6 +91,7 @@ static class Startup
 			catch(OutOfMemoryException e)
 			{
 				crashed = true;
+				App.LogFatal("UI thread", e);
 				MessageBox.Show(e.Message, "Fatal exception", MessageBoxButton.OK, MessageBoxImage.Error);
 			}
 			catch(Exception e)

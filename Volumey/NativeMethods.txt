@@ -67,3 +67,6 @@ WM_DPICHANGED
 RI_MOUSE_WHEEL
 RID_DEVICE_INFO_TYPE
 WHEEL_DELTA
+GetPerformanceInfo
+GetGuiResources
+GetCurrentProcess
