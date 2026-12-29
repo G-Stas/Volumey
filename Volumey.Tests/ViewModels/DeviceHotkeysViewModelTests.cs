@@ -56,17 +56,17 @@ public class DeviceHotkeysViewModelTests : ViewModelTestBase
 	}
 
 	[TestMethod]
-	public void HotkeyUsedElsewhereIsRejected()
+	public void VolumeCannotReuseDeviceMute()
 	{
 		ActivateHotkeys();
-		Settings.Hotkeys.OpenMixer = Up;
+		Settings.Hotkeys.DeviceMute = Up;
 		SetDefaultDevice(CreateDevice("1", "Speakers"));
 		var vm = new DeviceVolumeHotkeysViewModel(DeviceProvider.Object, Hotkeys, Notifications.Object) { VolumeUp = Up, VolumeDown = Down };
 
 		vm.VolumeHotkeysRegistered = true;
 
 		Assert.IsFalse(vm.VolumeHotkeysRegistered);
-		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.HotkeyExists], vm.VolumeErrors.VolumeUp);
+		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.Diff], vm.VolumeErrors.VolumeUp);
 		Assert.AreEqual(string.Empty, vm.VolumeErrors.VolumeDown);
 	}
 
@@ -109,14 +109,15 @@ public class DeviceHotkeysViewModelTests : ViewModelTestBase
 	public void ARejectedMuteHotkeyShowsItsOwnError()
 	{
 		ActivateHotkeys();
-		Settings.Hotkeys.OpenMixer = Mute;
+		Settings.Hotkeys.DeviceVolumeUp = Mute;
+		Settings.Hotkeys.DeviceVolumeDown = Down;
 		SetDefaultDevice(CreateDevice("1", "Speakers"));
 		var vm = new DeviceVolumeHotkeysViewModel(DeviceProvider.Object, Hotkeys, Notifications.Object) { MuteKey = Mute };
 
 		vm.MuteHotkeyRegistered = true;
 
 		Assert.IsFalse(vm.MuteHotkeyRegistered);
-		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.HotkeyExists], vm.MuteError);
+		Assert.AreEqual(ErrorDictionary.Instance[ErrorMessageType.Diff], vm.MuteError);
 		Assert.IsFalse(vm.VolumeErrors.Any);
 		//a new hotkey clears it
 		vm.MuteKey = Up;

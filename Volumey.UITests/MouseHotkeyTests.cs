@@ -401,18 +401,36 @@ public class MouseHotkeyTests : UiTest
 	}
 
 	[TestMethod]
-	public void AMouseHotkeyUsedElsewhereIsRefused()
+	public void RepeatedSharedWheelTicksKeepTheNote()
+	{
+		StartApp(HotkeysWith(true, ("Apps", new JsonArray(new JsonObject
+		{
+			["ProcessName"] = "ClosedPlayer", ["VolumeUp"] = MouseHotkey("WheelUp")
+		}))));
+		Settings.Open("NavMixer", "OpenHotkeyBox");
+		PointAt("OpenHotkeyBox");
+		var box = Settings.Find("OpenHotkeyBox");
+		for(int tick = 0; tick < 2; tick++)
+		{
+			WithCtrl(() => Mouse.Scroll(1));
+			Assert.IsTrue(Settings.BoxSays(box, "Also used by ClosedPlayer."));
+		}
+		Settings.LeaveBox();
+	}
+
+	[TestMethod]
+	public void AMouseHotkeyCanBeSharedWithTheMixer()
 	{
 		StartApp(HotkeysWith(true, ("DeviceMute", MouseHotkey("Middle"))));
 		Settings.Open("NavMixer", "OpenHotkeyBox");
 
 		PointAt("OpenHotkeyBox");
 		WithCtrl(() => Click(MouseButton.Middle));
+		Assert.IsTrue(Settings.BoxSays(Settings.Find("OpenHotkeyBox"), "Also used by Master volume."));
 		Settings.LeaveBox();
 		Settings.Find("OpenHotkeyToggle").Patterns.Toggle.Pattern.Toggle();
 
-		Assert.IsTrue(Settings.ShowsText(ErrorExists), "no error for a mouse hotkey the device mute already uses");
-		Assert.IsNull(App.ReadSettings()["Hotkeys"]?["OpenMixer"], "the same mouse hotkey was saved twice");
+		App.WaitForSettings(s => IsMouseHotkey(s["Hotkeys"]?["OpenMixer"], "Middle", "Control"), "shared mixer hotkey saved");
 	}
 
 	[TestMethod]

@@ -42,7 +42,8 @@
                 </ui:CardControl.Header>
                 <!-- the hotkey can be edited while it's off, and turned on once there is one -->
                 <StackPanel Orientation="Horizontal">
-                    <controls:HotKeyBox HotKey="{Binding Hotkey}"
+                    <controls:HotKeyBox ErrorText="{Binding ErrorMessage, Mode=OneWay}"
+                                        HotKey="{Binding Hotkey}"
                                         IsEnabled="{Binding IsOn, Converter={StaticResource NotRegisteredToEnabled}}"
                                         Margin="0 0 12 0"
                                         AutomationProperties.Name="{lc:Localization MixerPage_OpenHotkey}"

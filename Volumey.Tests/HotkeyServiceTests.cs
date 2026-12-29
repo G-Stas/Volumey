@@ -92,7 +92,7 @@ public class HotkeyServiceTests
 	}
 
 	[TestMethod]
-	public void ForegroundAndMediaHotkeysCountAsTaken()
+	public void ForegroundAndMediaHotkeysCountAsSaved()
 	{
 		var settings = new VolumeySettings();
 		settings.Hotkeys.ForegroundVolumeUp = Shared;
@@ -101,9 +101,32 @@ public class HotkeyServiceTests
 		SettingsProvider.UseSettings(settings);
 		try
 		{
-			Assert.AreEqual(ErrorMessageType.HotkeyExists, service.HotkeyIsValid(Shared));
-			Assert.AreEqual(ErrorMessageType.HotkeyExists, service.HotkeyIsValid(Other));
-			Assert.AreEqual(ErrorMessageType.None, service.HotkeyIsValid(Taken));
+			Assert.IsTrue(SettingsProvider.HotkeyExists(Shared));
+			Assert.IsTrue(SettingsProvider.HotkeyExists(Other));
+			Assert.IsFalse(SettingsProvider.HotkeyExists(Taken));
+		}
+		finally
+		{
+			SettingsProvider.UseSettings(previous);
+		}
+	}
+
+	[TestMethod]
+	public void SharingListsOtherAppsAndDisconnectedDevices()
+	{
+		var previous = SettingsProvider.Settings;
+		var settings = new VolumeySettings();
+		settings.Hotkeys.Apps =
+		[
+			new AppHotkeysEntry { ProcessName = "Game", VolumeUp = Shared },
+			new AppHotkeysEntry { ProcessName = "Music", Mute = Shared }
+		];
+		settings.Hotkeys.DefaultDevices = [new DeviceHotkeyEntry { DeviceName = "Disconnected", Hotkey = Shared }];
+		SettingsProvider.UseSettings(settings);
+		try
+		{
+			var names = SettingsProvider.HotkeyUsers(Shared, exceptApp: "Game").Select(user => user.Name).ToArray();
+			CollectionAssert.AreEquivalent(new[] { "Music", "Disconnected" }, names);
 		}
 		finally
 		{

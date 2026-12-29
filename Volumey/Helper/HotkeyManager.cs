@@ -134,12 +134,7 @@ internal sealed class HotkeyManager : IHotkeyManager
 
 	private void OnWindowHotkeyMessage(int lParam)
 	{
-		//"The low-order word specifies the keys that were to be pressed
-		//in combination with the key specified by the high-order word to generate the WM_HOTKEY message.
-		//The high-order word specifies the virtual key code of the hot key."
-		int low = lParam & 0xFF; //modifier key
-		int high = lParam >> 16; //key
-		var hotkey = new HotKey(KeyInterop.KeyFromVirtualKey(high), (ModifierKeys)low);
+		var hotkey = HotKey.FromWindowMessage(lParam);
 		if(RegisteredHotkeys.ContainsKey(hotkey))
 			HotkeyPressed?.Invoke(hotkey);
 	}

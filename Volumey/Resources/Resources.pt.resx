@@ -94,8 +94,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>F12 é reservada pelo sistema operacional</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>A tecla de atalho já foi adicionada</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Volume principal</value>
   </data>
   <data name="Status_Muted" xml:space="preserve">
     <value>Sem áudio</value>
@@ -628,8 +628,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Abre onde você o deixou. Desativado: ao lado da bandeja.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Já está em uso no Volumey</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>Também usado por {0}.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>Em uso por outro aplicativo</value>

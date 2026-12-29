@@ -36,6 +36,10 @@ namespace Volumey.Controls;
 [Serializable]
 public sealed class HotKey : IEquatable<HotKey>
 {
+	// WM_HOTKEY carries the original modifiers even if a modifier is released before the key.
+	internal static HotKey FromWindowMessage(int lParam)
+		=> new HotKey(KeyInterop.KeyFromVirtualKey(lParam >> 16), (ModifierKeys)(lParam & 0xFF));
+
 	private const int VK_MENU = 18;
 	private const int VK_CONTROL = 17;
 	private const int VK_SHIFT = 16;

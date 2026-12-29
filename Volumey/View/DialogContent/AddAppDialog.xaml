@@ -70,7 +70,8 @@
         <!-- each hotkey's error under its box; the labels line up with the boxes -->
         <TextBlock Grid.Row="2" Margin="0 22 0 0" Text="{lc:Localization AppHotkeys_VolumeUp}" VerticalAlignment="Top" />
         <StackPanel Grid.Row="2" Grid.Column="1" Width="220" Margin="0 16 0 0">
-            <controls:HotKeyBox Width="220"
+            <controls:HotKeyBox ErrorText="{Binding AddErrors.VolumeUp, Mode=OneWay}"
+                                Width="220"
                                 HotKey="{Binding VolumeUp}"
                                 AutomationProperties.Name="{lc:Localization AppHotkeys_VolumeUp}"
                                 AutomationProperties.AutomationId="AddAppUpBox" />
@@ -78,7 +79,8 @@
         </StackPanel>
         <TextBlock Grid.Row="3" Margin="0 14 0 0" Text="{lc:Localization AppHotkeys_VolumeDown}" VerticalAlignment="Top" />
         <StackPanel Grid.Row="3" Grid.Column="1" Width="220" Margin="0 8 0 0">
-            <controls:HotKeyBox Width="220"
+            <controls:HotKeyBox ErrorText="{Binding AddErrors.VolumeDown, Mode=OneWay}"
+                                Width="220"
                                 HotKey="{Binding VolumeDown}"
                                 AutomationProperties.Name="{lc:Localization AppHotkeys_VolumeDown}"
                                 AutomationProperties.AutomationId="AddAppDownBox" />
@@ -86,7 +88,8 @@
         </StackPanel>
         <TextBlock Grid.Row="4" Margin="0 14 0 0" Text="{lc:Localization AppHotkeys_Mute}" VerticalAlignment="Top" />
         <StackPanel Grid.Row="4" Grid.Column="1" Width="220" Margin="0 8 0 0">
-            <controls:HotKeyBox Width="220"
+            <controls:HotKeyBox ErrorText="{Binding AddErrors.Mute, Mode=OneWay}"
+                                Width="220"
                                 HotKey="{Binding Mute}"
                                 AutomationProperties.Name="{lc:Localization AppHotkeys_Mute}"
                                 AutomationProperties.AutomationId="AddAppMuteBox" />

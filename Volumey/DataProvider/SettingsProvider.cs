@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Windows.Input;
 using log4net;
 using Nucs.JsonSettings;
 using Nucs.JsonSettings.Autosave;
@@ -146,22 +147,30 @@ public static class SettingsProvider
 	/// Checks if the hotkey is already used by any feature: device volume and mute, open mixer, app volume, default device,
 	/// foreground app volume and media key hotkeys.
 	/// </summary>
-	internal static bool HotkeyExists(HotKey hotkey) => HotkeysExist(hotkey, null);
+	internal static bool HotkeyExists(HotKey hotkey) => HotkeyUsers(hotkey).Any();
 
-	internal static bool HotkeysExist(HotKey hotkey, HotKey? hotkey2)
+	internal readonly record struct HotkeyUser(string Name, bool Localized = false);
+
+	internal static IEnumerable<HotkeyUser> HotkeyUsers(HotKey key, string? exceptApp = null, Key? exceptMediaKey = null)
 	{
-		bool Matches(HotKey? registered) => registered != null && (registered.Equals(hotkey) || registered.Equals(hotkey2));
-
 		var hotkeys = Settings.Hotkeys;
-		return Matches(hotkeys.DeviceVolumeUp) ||
-			   Matches(hotkeys.DeviceVolumeDown) ||
-			   Matches(hotkeys.OpenMixer) ||
-			   Matches(hotkeys.DeviceMute) ||
-			   Matches(hotkeys.ForegroundVolumeUp) ||
-			   Matches(hotkeys.ForegroundVolumeDown) ||
-			   Matches(hotkeys.ForegroundMute) ||
-			   hotkeys.Apps.Any(app => Matches(app.VolumeUp) || Matches(app.VolumeDown) || Matches(app.Mute)) ||
-			   hotkeys.DefaultDevices.Any(device => Matches(device.Hotkey)) ||
-			   hotkeys.System.Any(system => Matches(system.Replacement));
+		foreach(var app in hotkeys.Apps)
+			if(app.ProcessName != exceptApp && (key.Equals(app.VolumeUp) || key.Equals(app.VolumeDown) || key.Equals(app.Mute)))
+				yield return new HotkeyUser(app.ProcessName);
+
+		foreach(var device in hotkeys.DefaultDevices)
+			if(key.Equals(device.Hotkey))
+				yield return string.IsNullOrEmpty(device.DeviceName)
+					? new HotkeyUser("Nav_Devices", Localized: true)
+					: new HotkeyUser(device.DeviceName);
+
+		if(key.Equals(hotkeys.DeviceVolumeUp) || key.Equals(hotkeys.DeviceVolumeDown) || key.Equals(hotkeys.DeviceMute))
+			yield return new HotkeyUser("Hotkeys_MasterVolume", Localized: true);
+		if(key.Equals(hotkeys.ForegroundVolumeUp) || key.Equals(hotkeys.ForegroundVolumeDown) || key.Equals(hotkeys.ForegroundMute))
+			yield return new HotkeyUser("AppHotkeys_Foreground", Localized: true);
+		if(key.Equals(hotkeys.OpenMixer))
+			yield return new HotkeyUser("Tray_OpenMixer", Localized: true);
+		if(hotkeys.System.Any(system => system.SystemKey != exceptMediaKey && key.Equals(system.Replacement)))
+			yield return new HotkeyUser("Nav_MediaKeys", Localized: true);
 	}
 }

@@ -78,7 +78,8 @@
                         </Grid.RowDefinitions>
                         <TextBlock Text="{lc:Localization AppHotkeys_VolumeUp}" Style="{StaticResource HotkeyRowLabel}" />
                         <StackPanel Grid.Column="1" Margin="0 0 0 8">
-                            <controls:HotKeyBox HotKey="{Binding VolumeUp}"
+                            <controls:HotKeyBox ErrorText="{Binding VolumeErrors.VolumeUp, Mode=OneWay}"
+                                                HotKey="{Binding VolumeUp}"
                                                 IsEnabled="{Binding VolumeHotkeysRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                                 AutomationProperties.Name="{lc:Localization AppHotkeys_VolumeUp}"
                                                 AutomationProperties.AutomationId="DeviceUpBox" />
@@ -86,7 +87,8 @@
                         </StackPanel>
                         <TextBlock Grid.Row="1" Text="{lc:Localization AppHotkeys_VolumeDown}" Style="{StaticResource HotkeyRowLabel}" />
                         <StackPanel Grid.Row="1" Grid.Column="1">
-                            <controls:HotKeyBox HotKey="{Binding VolumeDown}"
+                            <controls:HotKeyBox ErrorText="{Binding VolumeErrors.VolumeDown, Mode=OneWay}"
+                                                HotKey="{Binding VolumeDown}"
                                                 IsEnabled="{Binding VolumeHotkeysRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                                 AutomationProperties.Name="{lc:Localization AppHotkeys_VolumeDown}"
                                                 AutomationProperties.AutomationId="DeviceDownBox" />
@@ -102,7 +104,8 @@
                         </StackPanel>
                     </ui:CardControl.Header>
                     <StackPanel Orientation="Horizontal">
-                        <controls:HotKeyBox HotKey="{Binding MuteKey}"
+                        <controls:HotKeyBox ErrorText="{Binding MuteError, Mode=OneWay}"
+                                            HotKey="{Binding MuteKey}"
                                             IsEnabled="{Binding MuteHotkeyRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                             Margin="0 0 12 0"
                                             AutomationProperties.Name="{lc:Localization Devices_Mute}"
@@ -225,7 +228,8 @@
                         </StackPanel>
                     </ui:CardControl.Header>
                     <StackPanel Orientation="Horizontal">
-                        <controls:HotKeyBox HotKey="{Binding Hotkey}"
+                        <controls:HotKeyBox ErrorText="{Binding ErrorMessage, Mode=OneWay}"
+                                            HotKey="{Binding Hotkey}"
                                             IsEnabled="{Binding HotkeyRegistered, Converter={StaticResource NotRegisteredToEnabled}}"
                                             Margin="0 0 12 0"
                                             AutomationProperties.Name="{lc:Localization Devices_Hotkey}"

@@ -94,8 +94,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>F12 ऑपरेटिंग सिस्टम के लिए आरक्षित है</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>यह हॉटकी पहले ही जोड़ी जा चुकी है</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>मास्टर वॉल्यूम</value>
   </data>
   <data name="Status_Muted" xml:space="preserve">
     <value>म्यूट है</value>
@@ -628,8 +628,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>जहाँ छोड़ा था वहीं खुलता है। बंद: ट्रे के पास।</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Volumey में पहले से उपयोग में है</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>{0} में भी उपयोग होता है।</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>किसी अन्य ऐप द्वारा उपयोग में है</value>

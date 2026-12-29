@@ -30,15 +30,15 @@ using System.Windows.Input;
 using System.ComponentModel;
 using System.Windows.Automation;
 using System.Windows.Interop;
+using Volumey.DataProvider;
 using Volumey.Localization;
+using Volumey.View;
 using Volumey.ViewModel.Settings;
 
 namespace Volumey.Controls;
 
 public sealed class HotKeyBox : TextBox
 {
-	private static int WM_Hotkey = 786;
-
 	/// <summary>Identifies the <see cref="HotKey"/> dependency property.</summary>
 	public static readonly DependencyProperty HotKeyProperty
 		= DependencyProperty.Register(nameof(HotKey),
@@ -51,7 +51,10 @@ public sealed class HotKeyBox : TextBox
 
 	private static void OnHotKeyPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
-		(d as HotKeyBox)?.UpdateText();
+		var box = (HotKeyBox)d;
+		if(e.NewValue == null)
+			box.ClearSharingNote();
+		box.UpdateText();
 	}
 
 	/// <summary>
@@ -170,6 +173,7 @@ public sealed class HotKeyBox : TextBox
 		if(!editing)
 			return;
 		editing = false;
+		ClearSharingNote();
 		if(editingService != null)
 			editingService.IsEditingHotkey = false;
 		editingService = null;
@@ -180,10 +184,13 @@ public sealed class HotKeyBox : TextBox
 
 	private void ComponentDispatcherOnThreadPreprocessMessage(ref MSG msg, ref bool handled)
 	{
-		if(msg.message == WM_Hotkey)
+		if(msg.message == WindowMessages.WM_HOTKEY)
 		{
-			// swallow all hotkeys, so our control can catch the key strokes
 			handled = true;
+			var combination = HotKey.FromWindowMessage(unchecked((int)msg.lParam.ToInt64()));
+			if(!IsModifierOrTab(combination.Key) && editingService?.FindOwner(combination) == HotkeyOwner.Volumey &&
+			   pressedKeys.Add(combination.Key))
+				Record(combination);
 		}
 		//WPF has no event for the horizontal wheel; positive is right
 		else if(msg.message == WM_MOUSEHWHEEL && IsMouseOver)
@@ -236,9 +243,7 @@ public sealed class HotKeyBox : TextBox
 		var modifiers = GetCurrentModifierKeys();
 		if(modifiers == ModifierKeys.None && MouseButtons.NeedsModifier(button))
 			return false;
-		SetTaken(null, null);
-		SetCurrentValue(HotKeyProperty, HotKey.Mouse(button, modifiers));
-		UpdateText();
+		Record(HotKey.Mouse(button, modifiers));
 		return true;
 	}
 
@@ -259,47 +264,42 @@ public sealed class HotKeyBox : TextBox
 			return;
 
 		e.Handled = true;
-		pressedKeys.Add(key);
-		SetTaken(null, null);
-
-		var currentModifierKeys = GetCurrentModifierKeys();
-		if(currentModifierKeys == ModifierKeys.None && key == Key.Back)
-			SetCurrentValue(HotKeyProperty, null);
-		else
-			SetCurrentValue(HotKeyProperty, new HotKey(key, currentModifierKeys));
-
-		UpdateText();
+		if(!pressedKeys.Add(key))
+			return;
+		var modifiers = GetCurrentModifierKeys();
+		Record(modifiers == ModifierKeys.None && key == Key.Back ? null : new HotKey(key, modifiers));
 	}
 
-	/// <summary>
-	/// A combination registered with RegisterHotKey (by Volumey's blocking mode or another app) never reaches the box as a key press:
-	/// Windows sends it to its owner as a hotkey, and only the key's release arrives here. Then the box tells who has it
-	/// (<see cref="TakenMessage"/>), or takes it in shared mode, where Volumey's hook still sees a combination another app holds.
-	/// </summary>
+	private void Record(HotKey? combination)
+	{
+		takenHotkey = null;
+		// App and media rows save inline. Exclude the current row even when recording its shortcut again.
+		sharedUsers = combination == null ? null : SettingsProvider.HotkeyUsers(combination,
+			(DataContext as AppHotkeysItem)?.ProcessName, (DataContext as MediaKeyItem)?.MediaKey).ToArray();
+		SetCurrentValue(HotKeyProperty, combination);
+		UpdateText();
+		UpdateFeedback();
+	}
+
+	// A shortcut owned by another process can reach the box only as a key release.
 	private void OnPreviewKeyUp(object sender, KeyEventArgs e)
 	{
 		var key = e.Key == Key.System ? e.SystemKey : e.Key;
 		if(IsModifierOrTab(key) || pressedKeys.Remove(key))
 			return;
 		var combination = new HotKey(key, GetCurrentModifierKeys());
-		//the box's own hotkey (typed again), or a key held down before the box got focus that nobody holds
-		if(combination.Equals(HotKey))
+		// Only WM_HOTKEY carries the original modifiers for a shortcut Volumey owns.
+		if(combination.Equals(HotKey) || editingService?.FindOwner(combination) != HotkeyOwner.AnotherApp)
 			return;
-		switch(GetHotkeyService(this)?.FindOwner(combination))
+
+		if(SettingsProvider.Settings.Hotkeys.BlockInSystem)
 		{
-			case HotkeyOwner.Volumey:
-				SetTaken(combination, "Hotkeys_TakenInVolumey");
-				break;
-			case HotkeyOwner.AnotherApp when DataProvider.SettingsProvider.Settings.Hotkeys.BlockInSystem:
-				SetTaken(combination, "Hotkeys_TakenByAnotherApp");
-				break;
-			case HotkeyOwner.AnotherApp:
-				SetCurrentValue(HotKeyProperty, combination);
-				UpdateText();
-				break;
-			default:
-				return;
+			sharedUsers = null;
+			takenHotkey = combination;
+			UpdateFeedback();
 		}
+		else
+			Record(combination);
 		e.Handled = true;
 	}
 
@@ -314,27 +314,51 @@ public sealed class HotKeyBox : TextBox
 	/// </summary>
 	public string? TakenMessage => (string?)GetValue(TakenMessageProperty);
 
-	private HotKey? takenHotkey;
-	private string? takenKey;
+	public static readonly DependencyProperty ErrorTextProperty =
+		DependencyProperty.Register(nameof(ErrorText), typeof(string), typeof(HotKeyBox),
+			new PropertyMetadata(null, (d, _) => ((HotKeyBox)d).UpdateFeedback()));
 
-	private void SetTaken(HotKey? hotkey, string? messageKey)
+	public string? ErrorText
 	{
-		if(takenKey == null && messageKey == null)
-			return;
-		takenHotkey = hotkey;
-		takenKey = messageKey;
-		UpdateTakenMessage();
+		get => (string?)GetValue(ErrorTextProperty);
+		set => SetValue(ErrorTextProperty, value);
 	}
 
-	private void UpdateTakenMessage()
+	private static readonly DependencyPropertyKey SharingNotePropertyKey =
+		DependencyProperty.RegisterReadOnly(nameof(SharingNote), typeof(string), typeof(HotKeyBox), new PropertyMetadata(null));
+
+	public static readonly DependencyProperty SharingNoteProperty = SharingNotePropertyKey.DependencyProperty;
+	public string? SharingNote => (string?)GetValue(SharingNoteProperty);
+
+	private SettingsProvider.HotkeyUser[]? sharedUsers;
+
+	private void ClearSharingNote()
 	{
-		string? message = takenKey == null
+		if(sharedUsers == null)
+			return;
+		sharedUsers = null;
+		UpdateFeedback();
+	}
+
+	private HotKey? takenHotkey;
+
+	private void UpdateFeedback()
+	{
+		string? message = takenHotkey == null
 							 ? null
-							 : string.Format(TranslationSource.Instance["Error_RejectedHotkey"] ?? "{0}: {1}", takenHotkey, TranslationSource.Instance[takenKey]);
+							 : string.Format(TranslationSource.Instance["Error_RejectedHotkey"] ?? "{0}: {1}", takenHotkey, TranslationSource.Instance["Hotkeys_TakenByAnotherApp"]);
 		SetValue(TakenMessagePropertyKey, message);
+		string? note = null;
+		if(message == null && string.IsNullOrEmpty(ErrorText) && sharedUsers is { Length: > 0 })
+		{
+			var strings = TranslationSource.Instance;
+			var names = sharedUsers.Select(user => user.Localized ? strings[user.Name] ?? user.Name : user.Name).Distinct();
+			note = string.Format(strings["Hotkeys_AlsoUsedBy"] ?? "{0}", string.Join(", ", names));
+		}
+		SetValue(SharingNotePropertyKey, note);
 		//a text box doesn't expose its template's text to UI Automation, so screen readers (and the UI tests) get it as the box's help text;
 		//without a message that's what the box takes, which the template only shows as icons
-		if((message ?? PlaceholderText) is { } helpText)
+		if((message ?? note ?? PlaceholderText) is { } helpText)
 			AutomationProperties.SetHelpText(this, helpText);
 		else
 			ClearValue(AutomationProperties.HelpTextProperty);
@@ -342,7 +366,7 @@ public sealed class HotKeyBox : TextBox
 
 	//the message follows a language switch, like the rest of the settings; only while loaded, so the app-wide
 	//language source doesn't keep boxes of closed pages alive
-	private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e) => UpdateTakenMessage();
+	private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e) => UpdateFeedback();
 
 	public HotKeyBox()
 	{
@@ -399,7 +423,7 @@ public sealed class HotKeyBox : TextBox
 
 	public static readonly DependencyProperty PlaceholderTextProperty
 		= DependencyProperty.Register(nameof(PlaceholderText), typeof(string), typeof(HotKeyBox),
-			new PropertyMetadata(null, (d, _) => ((HotKeyBox)d).UpdateTakenMessage()));
+			new PropertyMetadata(null, (d, _) => ((HotKeyBox)d).UpdateFeedback()));
 
 	/// <summary>
 	/// What the box takes, for screen readers: its help text while no <see cref="TakenMessage"/> is shown

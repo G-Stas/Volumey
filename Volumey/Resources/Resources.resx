@@ -150,7 +150,7 @@
   <data name="Error_NoDevice" xml:space="preserve">
     <value />
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
     <value />
   </data>
   <data name="Error_F12" xml:space="preserve">
@@ -687,7 +687,7 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value></value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
     <value />
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">

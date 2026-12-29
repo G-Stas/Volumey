@@ -94,8 +94,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>F12 は OS で予約されています</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>このホットキーは既に追加されています</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>マスター音量</value>
   </data>
   <data name="Status_Muted" xml:space="preserve">
     <value>ミュート</value>
@@ -628,8 +628,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>最後に置いた場所に開きます。オフの場合は通知領域の横に開きます。</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Volumey で既に使用されています</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>{0} でも使用中です。</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>別のアプリで使用されています</value>

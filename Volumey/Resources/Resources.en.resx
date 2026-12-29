@@ -153,8 +153,8 @@
   <data name="Error_F12" xml:space="preserve">
     <value>F12 is reserved by the OS</value>
   </data>
-  <data name="Error_HotkeyExists" xml:space="preserve">
-    <value>Hotkey has already been added</value>
+  <data name="Hotkeys_MasterVolume" xml:space="preserve">
+    <value>Master volume</value>
   </data>
   <data name="Status_Muted" xml:space="preserve">
     <value>Muted</value>
@@ -687,8 +687,8 @@
   <data name="MixerPage_RememberPositionHint" xml:space="preserve">
     <value>Opens where you left it. Off: next to the tray.</value>
   </data>
-  <data name="Hotkeys_TakenInVolumey" xml:space="preserve">
-    <value>Already used in Volumey</value>
+  <data name="Hotkeys_AlsoUsedBy" xml:space="preserve">
+    <value>Also used by {0}.</value>
   </data>
   <data name="Hotkeys_TakenByAnotherApp" xml:space="preserve">
     <value>Used by another app</value>
