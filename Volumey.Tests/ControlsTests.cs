@@ -6,12 +6,32 @@ using Moq;
 using Volumey.Controls;
 using Volumey.Model;
 using Volumey.ViewModel.Settings;
+using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
 
 namespace Volumey.Tests;
 
 [TestClass]
 public class ControlsTests
 {
+	[STATestMethod]
+	public void MixerIconDistinguishesZeroVolumeFromMute()
+	{
+		var styles = (ResourceDictionary)Application.LoadComponent(new System.Uri("/Volumey;component/View/Styles/Mixer.xaml", System.UriKind.Relative));
+		var icon = new Wpf.Ui.Controls.SymbolIcon { Style = (Style)styles["MuteIcon"] };
+
+		SymbolRegular Symbol(int volume, bool muted)
+		{
+			icon.DataContext = new { Volume = volume, IsMuted = muted };
+			icon.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+			return icon.Symbol;
+		}
+
+		Assert.AreEqual(SymbolRegular.Speaker224, Symbol(1, false));
+		Assert.AreEqual(SymbolRegular.Speaker024, Symbol(0, false));
+		Assert.AreEqual(SymbolRegular.SpeakerMute24, Symbol(0, true));
+		Assert.AreEqual(SymbolRegular.SpeakerMute24, Symbol(50, true));
+	}
+
 	[STATestMethod]
 	public void MixerWheelStepIsInheritedAndChangesWithoutChangingKeyboardSteps()
 	{

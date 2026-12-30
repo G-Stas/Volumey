@@ -19,12 +19,15 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- the icon of a mute button: put the muted state in the button's Tag -->
+    <!-- Mute takes precedence even when the volume is zero. -->
     <Style x:Key="MuteIcon" TargetType="ui:SymbolIcon">
         <Setter Property="Symbol" Value="Speaker224" />
         <Setter Property="FontSize" Value="18" />
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=ui:Button}}" Value="True">
+            <DataTrigger Binding="{Binding Volume}" Value="0">
+                <Setter Property="Symbol" Value="Speaker024" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsMuted}" Value="True">
                 <Setter Property="Symbol" Value="SpeakerMute24" />
             </DataTrigger>
         </Style.Triggers>

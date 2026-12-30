@@ -331,7 +331,6 @@
                                    Grid.Column="2"
                                    Style="{StaticResource IconButton}"
                                    Margin="10 0 0 0"
-                                   Tag="{Binding IsMuted}"
                                    Command="{Binding MuteCommand}">
                             <AutomationProperties.Name>
                                 <MultiBinding Converter="{StaticResource MuteButtonName}">
@@ -455,7 +454,6 @@
                                                        Width="28"
                                                        Height="28"
                                                        Margin="10 0 0 0"
-                                                       Tag="{Binding IsMuted}"
                                                        Command="{Binding MuteCommand}">
                                                 <AutomationProperties.Name>
                                                     <MultiBinding Converter="{StaticResource MuteButtonName}">
