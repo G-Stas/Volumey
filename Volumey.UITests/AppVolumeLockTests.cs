@@ -11,17 +11,11 @@ namespace Volumey.UITests;
 /// back after any change. Only the test apps' volumes change; a move only changes the test app's own choice in Windows
 /// </summary>
 [TestClass]
-public class AppVolumeLockTests : UiTest
+public class AppVolumeLockTests : MixerRowTest
 {
 	private const string Off = "Off";
 	private const string UntilClosed = "Until closed";
 	private const string Always = "Always";
-
-	private AutomationElement? FindRow(string app)
-		=> App.Mixer.FindFirstDescendant(cf => cf.ByControlType(ControlType.DataItem).And(cf.ByName(app)));
-
-	private AutomationElement Row(string app)
-		=> Retry.WhileNull(() => FindRow(app), TimeSpan.FromSeconds(10)).Result ?? throw new AssertFailedException($"No row for {app} in the mixer");
 
 	/// <summary>Picks an item of a drop-down (the mixer's device picker, an app's device box) by its name</summary>
 	private static void PickFrom(AutomationElement comboBox, string item)
@@ -32,42 +26,6 @@ public class AppVolumeLockTests : UiTest
 		found.Patterns.SelectionItem.Pattern.Select();
 		comboBox.Patterns.ExpandCollapse.Pattern.Collapse();
 	}
-
-	private AutomationElement ExpandButton(string app)
-		=> Row(app).FindFirstDescendant(cf => cf.ByControlType(ControlType.Button).And(cf.ByName(app)))
-		   ?? throw new AssertFailedException($"No expand button for {app}");
-
-	private void SetOpen(string app, bool open)
-	{
-		var toggle = ExpandButton(app).Patterns.Toggle.Pattern;
-		if((toggle.ToggleState.Value == ToggleState.On) != open)
-			toggle.Toggle();
-	}
-
-	private AutomationElement? FindLockBar(string app) => Row(app).FindFirstDescendant(cf => cf.ByAutomationId("AppVolumeLockBar"));
-
-	private AutomationElement LockBar(string app)
-	{
-		SetOpen(app, true);
-		return Retry.WhileNull(() => FindLockBar(app), TimeSpan.FromSeconds(5)).Result
-		       ?? throw new AssertFailedException($"Opening {app} showed no lock bar");
-	}
-
-	private static string? LockMode(AutomationElement bar) => bar.Patterns.Selection.Pattern.Selection.Value.FirstOrDefault()?.Name;
-
-	private void PickLock(string app, string mode)
-	{
-		var bar = LockBar(app);
-		var part = bar.FindFirstDescendant(cf => cf.ByControlType(ControlType.ListItem).And(cf.ByName(mode)))
-		           ?? throw new AssertFailedException($"The lock bar has no {mode}");
-		part.Patterns.SelectionItem.Pattern.Select();
-		Assert.IsTrue(Eventually(() => LockMode(bar) == mode), $"the lock bar shows {LockMode(bar)}, not {mode}");
-	}
-
-	private AutomationElement Slider(string app)
-		=> Retry.WhileNull(() => Row(app).FindFirstDescendant(cf => cf.ByControlType(ControlType.Slider).And(cf.ByName(app))),
-			   TimeSpan.FromSeconds(5)).Result
-		   ?? throw new AssertFailedException($"No slider for {app}");
 
 	/// <summary>The pill next to the app's name: with the row closed, the only text with the mode's word</summary>
 	private AutomationElement? Pill(string app, string mode)
@@ -222,12 +180,7 @@ public class AppVolumeLockTests : UiTest
 	public void TheSystemSoundsHaveNoLock()
 	{
 		StartMixer();
-		//named in the Windows display language, which the app saves once it has read the System Sounds' session
-		string? SavedName() => App.ReadSettings()["General"]?["SystemSoundsName"]?.GetValue<string>();
-		if(!Eventually(() => SavedName() is { } name && FindRow(name) != null, 5000))
-			Assert.Inconclusive("No System Sounds row on the default device");
-		string systemSounds = SavedName() ?? throw new AssertFailedException("The System Sounds' name is gone from the settings");
-
+		string systemSounds = SystemSoundsName();
 		var toggle = ExpandButton(systemSounds).Patterns.Toggle.Pattern;
 		toggle.Toggle();
 

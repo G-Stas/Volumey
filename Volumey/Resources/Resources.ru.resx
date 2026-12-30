@@ -709,4 +709,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>Покупка не состоялась. Повторите попытку позже.</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>Скрыть приложение</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>Скрытые приложения</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>Неактивно</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>Системные звуки</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>Скрытые приложения ({0})</value>
+  </data>
 </root>

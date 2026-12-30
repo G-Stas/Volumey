@@ -709,4 +709,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>購入を完了できませんでした。後でもう一度お試しください。</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>アプリを非表示にする</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>非表示のアプリ</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>再表示</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>非アクティブ</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>システム音</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>非表示のアプリ ({0})</value>
+  </data>
 </root>

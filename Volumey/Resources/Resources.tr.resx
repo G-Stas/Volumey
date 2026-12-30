@@ -709,4 +709,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>Satın alma tamamlanamadı. Lütfen daha sonra tekrar deneyin.</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>Uygulamayı gizle</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>Gizli uygulamalar</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>Göster</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>Etkin değil</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>Sistem sesleri</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>Gizli uygulamalar ({0})</value>
+  </data>
 </root>

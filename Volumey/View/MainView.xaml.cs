@@ -552,6 +552,7 @@ public sealed partial class MainView
 		bool isVisible = (bool)e.NewValue;
 		if(!isVisible)
 		{
+			devices.HiddenApps.IsOpen = false;
 			placed = false;
 			if(requiresCloak)
 			{
@@ -999,10 +1000,19 @@ public sealed partial class MainView
 		//prevent closing or scrolling if any textbox is focused
 		if(Keyboard.FocusedElement is TextBox)
 			return;
-		var scrollViewer = Mixer.ScrollViewer;
+		bool hiddenAppsOpen = devices.HiddenApps.IsOpen;
+		var scrollViewer = hiddenAppsOpen ? Mixer.HiddenAppsScrollViewer : Mixer.ScrollViewer;
+		if(hiddenAppsOpen && e.Key is Key.Up or Key.Down)
+			e.Handled = true;
 		switch(e.Key)
 		{
 			case Key.Escape:
+				if(hiddenAppsOpen)
+				{
+					devices.HiddenApps.IsOpen = false;
+					e.Handled = true;
+					return;
+				}
 				Close();
 				break;
 			case Key.Up:
