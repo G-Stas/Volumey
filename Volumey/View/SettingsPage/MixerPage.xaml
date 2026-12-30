@@ -78,10 +78,10 @@
                         <TextBlock Text="{lc:Localization MixerPage_Screen}" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ComboBox Width="260"
+                <viewControls:ScreenPicker Width="260" Style="{StaticResource {x:Type ComboBox}}"
                           ItemsSource="{Binding AllScreens}"
                           SelectedItem="{Binding SelectedScreen, Mode=TwoWay}"
-                          IsSynchronizedWithCurrentItem="True"
+                          IsSynchronizedWithCurrentItem="False"
                           AutomationProperties.Name="{lc:Localization MixerPage_Screen}"
                           AutomationProperties.AutomationId="ScreenBox">
                     <ComboBox.ItemTemplate>
@@ -96,7 +96,7 @@
                             </TextBlock>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
-                </ComboBox>
+                </viewControls:ScreenPicker>
             </ui:CardControl>
             <!-- next to the screen choice; shown with one screen too -->
             <ui:CardControl Icon="{ui:SymbolIcon Location24}">

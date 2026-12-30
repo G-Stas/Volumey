@@ -8,6 +8,7 @@ namespace Volumey.Model;
 public struct ScreenInfo
 {
 	public readonly string Name;
+	public readonly string? MonitorPath;
 	public readonly double NativeWidth;
 	public readonly double NativeHeight;
 	public readonly double Width;
@@ -20,9 +21,10 @@ public struct ScreenInfo
 	public readonly bool IsPrimary;
 
 	public ScreenInfo(string name, bool isPrimary, double width, double height, double nativeWidth, double nativeHeight,
-						double wkLeft, double wkRight, double wkTop, double wkBottom, double scaleFactor)
+						double wkLeft, double wkRight, double wkTop, double wkBottom, double scaleFactor, string? monitorPath = null)
 	{
 		Name = name;
+		MonitorPath = monitorPath;
 		IsPrimary = isPrimary;
 		Width = width;
 		Height = height;
@@ -45,7 +47,8 @@ public struct ScreenInfo
 
 	public bool Equals(ScreenInfo other)
 	{
-		return Name == other.Name && Width.Equals(other.Width) && Height.Equals(other.Height) && ScaleFactor.Equals(other.ScaleFactor) && WorkingAreaBottom.Equals(other.WorkingAreaBottom)
+		return Name == other.Name && IsPrimary == other.IsPrimary && string.Equals(MonitorPath, other.MonitorPath, StringComparison.OrdinalIgnoreCase)
+			   && Width.Equals(other.Width) && Height.Equals(other.Height) && ScaleFactor.Equals(other.ScaleFactor) && WorkingAreaBottom.Equals(other.WorkingAreaBottom)
 			   && WorkingAreaLeft.Equals(other.WorkingAreaLeft) && WorkingAreaRight.Equals(other.WorkingAreaRight) && WorkingAreaTop.Equals(other.WorkingAreaTop)
 			   && NativeWidth.Equals(other.NativeWidth) && NativeHeight.Equals(other.NativeHeight);
 	}
@@ -61,7 +64,7 @@ public struct ScreenInfo
 	}
 
 	/// <summary>
-	/// The screen with the remembered device name, otherwise the primary screen (e.g. while the remembered one isn't connected yet),
+	/// Match a monitor interface path or an older display name, otherwise use the primary screen,
 	/// otherwise the first one. Returns the default value if there are no screens.
 	/// </summary>
 	internal static ScreenInfo Find(IReadOnlyCollection<ScreenInfo> screens, string? name)
@@ -69,7 +72,7 @@ public struct ScreenInfo
 		if(name != null)
 		{
 			foreach(var screen in screens)
-				if(screen.Name == name)
+				if(screen.Name == name || string.Equals(screen.MonitorPath, name, StringComparison.OrdinalIgnoreCase))
 					return screen;
 		}
 		foreach(var screen in screens)
