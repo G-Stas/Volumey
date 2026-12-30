@@ -14,6 +14,7 @@
         <!-- visible unless the app has exactly one session -->
         <converters:CollectionCountToVisibilityConverter CountLimit="1" x:Key="SeveralSessionsToVisibility"/>
         <converters:AppCanMoveConverter x:Key="AppCanMove"/>
+        <converters:AppRowVisibilityConverter x:Key="AppRowVisibility"/>
         <converters:AppOutputOptionConverter x:Key="OptionPart"/>
         <converters:LocalizedFormatConverter x:Key="LocalizedFormat"/>
         <converters:InverseBoolConverter x:Key="InverseBool"/>
@@ -186,7 +187,7 @@
         </Style>
     </UserControl.Resources>
 
-    <ItemsControl x:Name="ItemsControl">
+    <ItemsControl x:Name="ItemsControl" ItemsSource="{Binding SelectedDevice.Processes}">
         <!-- a row's name for screen readers; without it they read the item's type name -->
         <ItemsControl.ItemContainerStyle>
             <Style TargetType="ContentPresenter">
@@ -195,8 +196,16 @@
         </ItemsControl.ItemContainerStyle>
         <ItemsControl.ItemTemplate>
             <DataTemplate>
-                <!-- an app that plays on another device has no row here (its model stays, see AppRouting) -->
-                <StackPanel Visibility="{Binding PlaysHere, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <StackPanel.Visibility>
+                        <MultiBinding Converter="{StaticResource AppRowVisibility}">
+                            <Binding />
+                            <Binding Path="PlaysHere" />
+                            <Binding Path="DataContext.HiddenApps" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                            <!-- Count changes on every hide and restore, including while the flyout is closed. -->
+                            <Binding Path="DataContext.HiddenApps.Count" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                        </MultiBinding>
+                    </StackPanel.Visibility>
                     <!-- 16 on the right too: WPF-UI's scroll bar (up to 14 px) is drawn over the content and would cover the mute buttons -->
                     <Grid Margin="16 6 16 6">
                         <Grid.ColumnDefinitions>

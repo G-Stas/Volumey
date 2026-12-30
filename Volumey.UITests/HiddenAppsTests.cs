@@ -24,7 +24,7 @@ public class HiddenAppsTests : MixerRowTest
 		App.WaitForSettings(s => s["General"]?["HiddenApps"]?.AsArray().FirstOrDefault()?.GetValue<string>() == name, "hidden app name");
 		App.Restart();
 		Assert.IsTrue(Eventually(() => Header() != null));
-		Assert.IsNull(FindRow(name));
+		Assert.IsFalse(HasVisibleRow(name));
 		RestoreOnlyRunningApp(name);
 	}
 
@@ -47,7 +47,7 @@ public class HiddenAppsTests : MixerRowTest
 
 		Audio.SetSessionVolume(player.Process.Id, 80);
 		Assert.AreEqual(40, Audio.WaitFor(() => player.Volume, 40, 5000), "The hidden app lost its volume lock");
-		Assert.IsNull(FindRow(name), "An external volume change revealed the hidden app");
+		Assert.IsFalse(HasVisibleRow(name), "An external volume change revealed the hidden app");
 
 		RestoreOnlyRunningApp(name);
 		Audio.SetSessionVolume(player.Process.Id, 20);
@@ -80,10 +80,11 @@ public class HiddenAppsTests : MixerRowTest
 			PickLock(name, mode);
 		Hide(name);
 
-		//A new session inherits the app volume. Wait for that change before checking the hidden row.
-		var third = Later(TestAudioApp.Start(exe, volume: TestAudioApp.StartVolume.FullNotWaited));
+		//The player's reset to 100% after playback starts can overwrite the inherited level unless a lock holds it.
+		var start = mode == "Off" ? TestAudioApp.StartVolume.Remembered : TestAudioApp.StartVolume.FullNotWaited;
+		var third = Later(TestAudioApp.Start(exe, volume: start));
 		Assert.AreEqual(40, Audio.WaitFor(() => third.Volume, 40, 5000), "The third session did not join the hidden app");
-		Assert.IsNull(FindRow(name));
+		Assert.IsFalse(HasVisibleRow(name));
 		Assert.AreEqual("Hidden apps (1)", Header()?.Name);
 
 		Audio.SetSessionVolume(first.Process.Id, 25);
@@ -92,7 +93,7 @@ public class HiddenAppsTests : MixerRowTest
 		int[] expected = mode == "Off" ? [25, 65, 45] : [40, 40, 40];
 		bool VolumesMatch() => first.Volume == expected[0] && second.Volume == expected[1] && third.Volume == expected[2];
 		Assert.IsTrue(Eventually(VolumesMatch, 5000), "Unexpected session volumes while hidden");
-		Assert.IsNull(FindRow(name));
+		Assert.IsFalse(HasVisibleRow(name));
 
 		RestoreOnlyRunningApp(name);
 		Assert.AreEqual(mode, LockMode(LockBar(name)));
@@ -183,6 +184,9 @@ public class HiddenAppsTests : MixerRowTest
 
 	private AutomationElement? Header() => App.Mixer.FindFirstDescendant(cf => cf.ByAutomationId("HiddenAppsButton"));
 
+	//A collapsed row can still have an automation peer, but takes no space in the mixer.
+	private bool HasVisibleRow(string name) => FindRow(name)?.BoundingRectangle.Height > 0;
+
 	private void Hide(string name)
 	{
 		SetOpen(name, true);
@@ -190,7 +194,7 @@ public class HiddenAppsTests : MixerRowTest
 		var hide = Retry.WhileNull(() => row.FindFirstDescendant(cf => cf.ByAutomationId("HideAppButton")), TimeSpan.FromSeconds(5)).Result;
 		Assert.IsNotNull(hide);
 		hide.AsButton().Invoke();
-		Assert.IsTrue(Eventually(() => FindRow(name) == null && Header()?.Name == "Hidden apps (1)"));
+		Assert.IsTrue(Eventually(() => !HasVisibleRow(name) && Header()?.Name == "Hidden apps (1)"));
 	}
 
 	private void OpenList()
@@ -214,7 +218,7 @@ public class HiddenAppsTests : MixerRowTest
 	{
 		OpenList();
 		Unhide(name);
-		Assert.IsTrue(Eventually(() => FindRow(name) != null));
+		Assert.IsTrue(Eventually(() => HasVisibleRow(name)));
 	}
 
 	private void Unhide(string name, params string[] remaining)

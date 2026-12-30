@@ -1,11 +1,13 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Windows;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Volumey.CoreAudioWrapper.Wrapper;
 using Volumey.Localization;
 using Volumey.Model;
+using Volumey.View.Converters;
 using Volumey.ViewModel;
 using Volumey.ViewModel.Settings;
 
@@ -14,6 +16,28 @@ namespace Volumey.Tests.ViewModels;
 [TestClass]
 public class HiddenAppsTests : ViewModelTestBase
 {
+	[TestMethod]
+	public void RestoringAnAppOnlyShowsItsRowOnDevicesWhereItBelongs()
+	{
+		var app = CreateProcess("Player");
+		var other = CreateProcess("Other");
+		var hidden = new HiddenAppsViewModel(DeviceProvider.Object);
+		var converter = new AppRowVisibilityConverter();
+		object Row(AudioProcessModel model) => converter.Convert([model, model.PlaysHere, hidden, hidden.Count],
+			typeof(Visibility), null, CultureInfo.InvariantCulture);
+
+		Assert.AreEqual(Visibility.Visible, Row(app));
+		hidden.HideCommand.Execute(app);
+		Assert.AreEqual(Visibility.Collapsed, Row(app));
+		Assert.AreEqual(Visibility.Visible, Row(other));
+		app.SetPlacement(new AppRoute.FollowsDefault(), null, false);
+		hidden.IsOpen = true;
+		hidden.UnhideCommand.Execute(hidden.Entries.Single());
+		Assert.AreEqual(Visibility.Collapsed, Row(app));
+		app.SetPlacement(new AppRoute.FollowsDefault(), null, true);
+		Assert.AreEqual(Visibility.Visible, Row(app));
+	}
+
 	[TestMethod]
 	public void HidingByNameSurvivesRecreationAndLeavesAudioModelsAlone()
 	{
