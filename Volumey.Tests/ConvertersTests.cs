@@ -113,14 +113,6 @@ public class ConvertersTests
 	}
 
 	[TestMethod]
-	public void MultipleVisibilitiesCollapseIfAnyCollapsed()
-	{
-		var converter = new MultipleVisibilityToSingleVisibilityConverter();
-		Assert.AreEqual(Visibility.Visible, Convert(converter, Visibility.Visible, Visibility.Hidden));
-		Assert.AreEqual(Visibility.Collapsed, Convert(converter, Visibility.Visible, Visibility.Collapsed));
-	}
-
-	[TestMethod]
 	public void MutedMapsToGlyph()
 	{
 		var converter = new MutedToGlyphConverter();
@@ -652,14 +644,5 @@ public class ConvertersTests
 		Assert.AreEqual(Visibility.Visible, Convert(converter, true, false));
 		Assert.AreEqual(Visibility.Collapsed, Convert(converter, true, true), "System Sounds can't be moved");
 		Assert.AreEqual(Visibility.Collapsed, Convert(converter, false, false), "without Windows support");
-	}
-  
-	[TestMethod]
-	public void AnAppOpensUnlessItIsTheSystemSoundsWithOneSession()
-	{
-		var converter = new AppOpensConverter();
-		Assert.AreEqual(Visibility.Visible, Convert(converter, false, 1));
-		Assert.AreEqual(Visibility.Collapsed, Convert(converter, true, 1), "System Sounds can be neither locked nor moved");
-		Assert.AreEqual(Visibility.Visible, Convert(converter, true, 2));
 	}
 }

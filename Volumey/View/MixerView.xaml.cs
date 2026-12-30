@@ -23,6 +23,21 @@ public sealed partial class MixerView
 		DataContextChanged += (_, _) => Watch((DataContext as MainViewModel)?.Devices);
 	}
 
+	private void ToggleHiddenApps(object sender, RoutedEventArgs e)
+	{
+		if(devices != null)
+			devices.HiddenApps.IsOpen = !devices.HiddenApps.IsOpen;
+	}
+
+	private void HiddenAppsOpened(object sender, EventArgs e) => HiddenAppsButton.IsHitTestVisible = false;
+
+	private void HiddenAppsClosed(object sender, EventArgs e)
+	{
+		//The popup releases mouse capture before the outside press reaches the button underneath.
+		Dispatcher.InvokeAsync(() => HiddenAppsButton.IsHitTestVisible = devices?.HiddenApps.IsOpen != true,
+			System.Windows.Threading.DispatcherPriority.Background);
+	}
+
 	private void Watch(DeviceProviderViewModel? newDevices)
 	{
 		if(devices != null)

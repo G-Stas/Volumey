@@ -768,4 +768,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>The purchase didn't go through. Please try again later.</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>Hide app</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>Hidden apps</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>Unhide</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>System Sounds</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>Hidden apps ({0})</value>
+  </data>
 </root>

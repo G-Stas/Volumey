@@ -709,4 +709,22 @@
   <data name="Support_Failed" xml:space="preserve">
     <value>购买未能完成，请稍后重试。</value>
   </data>
+  <data name="Mixer_HideApp" xml:space="preserve">
+    <value>隐藏应用</value>
+  </data>
+  <data name="Mixer_HiddenApps" xml:space="preserve">
+    <value>已隐藏的应用</value>
+  </data>
+  <data name="Mixer_Unhide" xml:space="preserve">
+    <value>取消隐藏</value>
+  </data>
+  <data name="Mixer_Inactive" xml:space="preserve">
+    <value>未活动</value>
+  </data>
+  <data name="Mixer_SystemSounds" xml:space="preserve">
+    <value>系统声音</value>
+  </data>
+  <data name="Mixer_HiddenCount" xml:space="preserve">
+    <value>已隐藏的应用 ({0})</value>
+  </data>
 </root>
