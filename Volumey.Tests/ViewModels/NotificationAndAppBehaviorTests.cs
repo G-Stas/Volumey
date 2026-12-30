@@ -234,6 +234,49 @@ public class NotificationAndAppBehaviorTests : ViewModelTestBase
 	}
 
 	[TestMethod]
+	public void ASelectedMonitorSurvivesReassignedDisplayNames()
+	{
+		var left = new ScreenInfo(Primary.Name, true, 1920, 1040, 1920, 1080, 0, 1920, 0, 1040, 1, "left");
+		var right = new ScreenInfo(Second.Name, false, 2560, 1400, 2560, 1440, 1920, 4480, 0, 1400, 1, "right");
+		screens.Setup(m => m.GetAllScreensInfo()).Returns(new[] { left, right });
+		Settings.Notifications.ScreenName = Second.Name;
+		Settings.Window.ScreenName = Second.Name;
+		var osd = CreateNotifications();
+		var mixer = CreateAppBehavior();
+		Assert.AreEqual(right, osd.SelectedScreen);
+		Assert.AreEqual(Second.Name, Settings.Notifications.ScreenName);
+		Assert.AreEqual(Second.Name, Settings.Window.ScreenName);
+		osd.SelectedScreen = right;
+		mixer.SelectedScreen = right;
+
+		var renamedLeft = new ScreenInfo(Second.Name, true, 1920, 1040, 1920, 1080, 0, 1920, 0, 1040, 1, "left");
+		var renamedRight = new ScreenInfo(Primary.Name, false, 2560, 1400, 2560, 1440, 1920, 4480, 0, 1400, 1, "RIGHT");
+		screens.Setup(m => m.GetAllScreensInfo()).Returns(new[] { renamedLeft, renamedRight });
+		Notifications.Invocations.Clear();
+		Assert.AreEqual(renamedRight, CreateNotifications().SelectedScreen);
+		Assert.AreEqual(renamedRight, CreateAppBehavior().SelectedScreen);
+		Notifications.Verify(m => m.SetWindowWorkArea(1920, 0, 2560, 1400));
+	}
+
+	[TestMethod]
+	public void AReplacementOnTheSameOutputDoesNotTakeOverTheSavedMonitor()
+	{
+		Settings.Window.ScreenName = "original";
+		var other = new ScreenInfo(Second.Name, false, 2560, 1400, 2560, 1440, 1920, 4480, 0, 1400, 1, "other");
+		screens.Setup(m => m.GetAllScreensInfo()).Returns(new[] { Primary, other });
+		shell.Setup(m => m.Dispatcher).Returns(StartDispatcherThread());
+		var mixer = CreateAppBehavior();
+		Assert.AreEqual(Primary, mixer.SelectedScreen);
+		Assert.AreEqual("original", Settings.Window.ScreenName);
+
+		var original = new ScreenInfo(Second.Name, false, 2560, 1400, 2560, 1440, 1920, 4480, 0, 1400, 1, "original");
+		screens.Setup(m => m.GetAllScreensInfo()).Returns(new[] { Primary, original });
+		mixer.LoadedCommand.Execute(null);
+		WaitFor(() => mixer.SelectedScreen.MonitorPath == "original", "the remembered monitor didn't return");
+		Assert.AreEqual("original", mixer.AllScreens[1].MonitorPath);
+	}
+
+	[TestMethod]
 	public void TheWindowMovesToTheRememberedScreenWhenItConnects()
 	{
 		Settings.Window.ScreenName = Second.Name;

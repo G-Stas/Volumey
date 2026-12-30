@@ -57,7 +57,7 @@ public sealed class WindowSettings : SettingsSection
 	public double Top { get; set; }
 	/// <summary>Width of the mixer in window mode (not in popup mode); 0 = not saved yet. The height fits the apps each time it opens</summary>
 	public double Width { get; set; }
-	/// <summary>Device name of the screen the window opens on (e.g. \\.\DISPLAY2). Null means the primary screen.</summary>
+	/// <summary>Monitor interface path or display name for the window. Null means the primary screen.</summary>
 	public string? ScreenName { get; set; }
 }
 
@@ -100,6 +100,6 @@ public sealed class NotificationSettings : SettingsSection
 	public bool ReactToAllVolumeChanges { get; set; }
 	/// <summary>The OSD shows the new default output device when it changes</summary>
 	public bool ShowDefaultDeviceChanges { get; set; } = true;
-	/// <summary>Device name of the screen the notifications show on (e.g. \\.\DISPLAY2). Null means the primary screen.</summary>
+	/// <summary>Monitor interface path or display name for notifications. Null means the primary screen.</summary>
 	public string? ScreenName { get; set; }
 }

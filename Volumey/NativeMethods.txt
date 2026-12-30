@@ -70,3 +70,5 @@ WHEEL_DELTA
 GetPerformanceInfo
 GetGuiResources
 GetCurrentProcess
+EnumDisplayDevices
+EDD_GET_DEVICE_INTERFACE_NAME

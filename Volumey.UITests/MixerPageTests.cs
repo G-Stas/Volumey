@@ -73,9 +73,11 @@ public class MixerPageTests : UiTest
 		var screens = Settings.Find("ScreenBox").AsComboBox();
 		screens.Expand();
 		int other = Array.FindIndex(screens.Items, i => !i.IsSelected);
-		screens.Collapse();
+		screens.Items.Single(i => i.IsSelected).Click();
+		App.WaitForSettings(s => s["Window"]?["ScreenName"] != null, "the current screen explicitly picked");
+		string first = App.ReadSettings()["Window"]!["ScreenName"]!.ToString();
 		string chosen = Settings.SelectItem("ScreenBox", other);
-		App.WaitForSettings(s => s["Window"]?["ScreenName"] != null, "the screen saved");
+		App.WaitForSettings(s => s["Window"]?["ScreenName"]?.ToString() is string saved && saved != first, "the other screen saved");
 
 		App.HideMixer();
 		string monitor = Screens.MonitorName(VolumeyApp.Handle(ShownMixer()));

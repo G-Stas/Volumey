@@ -67,7 +67,7 @@ internal sealed class ScreenSelection
 		if(!All.Contains(screen))
 			return false;
 		Show(screen);
-		remember(screen.Name);
+		remember(screen.MonitorPath ?? screen.Name);
 		return true;
 	}
 
