@@ -123,7 +123,6 @@
                     </Grid.ColumnDefinitions>
                     <ui:Button
                         Style="{StaticResource IconButton}"
-                        Tag="{Binding SelectedDevice.Master.IsMuted}"
                         AutomationProperties.AutomationId="DeviceMuteButton"
                         Command="{Binding SelectedDevice.Master.MuteCommand}">
                         <AutomationProperties.Name>
@@ -133,7 +132,7 @@
                                 <Binding Source="{x:Static lc:TranslationSource.Instance}" Path="CurrentCulture" />
                             </MultiBinding>
                         </AutomationProperties.Name>
-                        <ui:SymbolIcon Style="{StaticResource MuteIcon}" />
+                        <ui:SymbolIcon DataContext="{Binding SelectedDevice.Master}" Style="{StaticResource MuteIcon}" />
                     </ui:Button>
                     <controls:VolumeSlider
                         Grid.Column="1"
@@ -197,7 +196,6 @@
                     Grid.Column="2"
                     Style="{StaticResource IconButton}"
                     Margin="10 0 0 0"
-                    Tag="{Binding SelectedDevice.Master.IsMuted}"
                     AutomationProperties.AutomationId="DeviceMuteButton"
                     Command="{Binding SelectedDevice.Master.MuteCommand}">
                     <AutomationProperties.Name>
@@ -207,7 +205,7 @@
                             <Binding Source="{x:Static lc:TranslationSource.Instance}" Path="CurrentCulture" />
                         </MultiBinding>
                     </AutomationProperties.Name>
-                    <ui:SymbolIcon Style="{StaticResource MuteIcon}" />
+                    <ui:SymbolIcon DataContext="{Binding SelectedDevice.Master}" Style="{StaticResource MuteIcon}" />
                 </ui:Button>
             </Grid>
         </DataTemplate>
