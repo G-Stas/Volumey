@@ -38,8 +38,7 @@ public class AboutPageTests : UiTest
 	public void CheckForUpdatesReportsTheResult()
 	{
 		OpenPage();
-		//AutoUpdater (GitHub build) answers in a window of its own: "Update Unavailable", an update, or an error (reported when asked).
-		//It's owned by the settings window, where UI Automation lists it, so it's found through Win32
+		// Only an available update opens a dialog. Win32 also finds it when owned by the settings window.
 		(IntPtr Handle, string Title, string Class)? Report()
 			=> App.VisibleWindows().Where(w => w.Title is not ("Volumey" or "Volumey settings" or "Volumey OSD" or "")).Select(w => ((IntPtr, string, string)?)w)
 			      .FirstOrDefault();
@@ -47,9 +46,17 @@ public class AboutPageTests : UiTest
 		Settings.Find("CheckUpdatesButton").AsButton().Invoke();
 
 		(IntPtr Handle, string Title, string Class)? report = null;
-		Assert.IsTrue(Eventually(() => (report = Report()) != null, 30000), "the update check showed nothing");
-		TestContext.WriteLine("The update check said: " + report!.Value.Title);
-		VolumeyApp.CloseWindow(report.Value.Handle);
+		string? status = null;
+		Assert.IsTrue(Eventually(() =>
+		{
+			if((report = Report()) != null)
+				return true;
+			status = Settings.Window.FindFirstDescendant(cf => cf.ByAutomationId("UpdateStatusText"))?.Name;
+			return status is "You have the latest version" or "Couldn't check for updates";
+		}, 30000), "the update check showed no result");
+		TestContext.WriteLine("The update check said: " + (report?.Title ?? status));
+		if(report.HasValue)
+			VolumeyApp.CloseWindow(report.Value.Handle);
 	}
 
 	/// <summary>A window of the default browser whose active tab shows the page (its title starts with the page's title)</summary>
