@@ -3,6 +3,9 @@ using System;
 using System.Reflection;
 using System.Threading.Tasks;
 #if(!STORE)
+using System.IO;
+using System.Net.Http;
+using System.Xml.Serialization;
 using AutoUpdaterDotNET;
 #endif
 using Windows.ApplicationModel;
@@ -46,18 +49,33 @@ internal static class UpdateHelper
 #if(!STORE)
 	private const string UpdateFeed = "https://raw.githubusercontent.com/G-Stas/Volumey/main/LatestUpdateInfo.xml";
 
-	/// <summary>
-	/// Non-Store build: AutoUpdater.NET reads the feed on GitHub and offers an update in its own window
-	/// </summary>
-	/// <param name="userAsked">From the About page: also says when there's no update or the check failed</param>
-	internal static void StartAutoUpdater(bool userAsked)
+	private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
+	private static readonly AutoUpdaterBuilder Updater = AutoUpdater.Create(UpdateFeed)
+		.WithoutSkipButton()
+		.WithRemindLater(TimeSpan.FromDays(1));
+
+	internal static Task StartAutoUpdater() => Updater.StartAsync();
+
+	// StartAsync ignores all checks while a reminder is pending. Reading the feed directly
+	// leaves the timer intact until the user chooses another reminder in the standard dialog.
+	internal static async Task<bool> CheckForGitHubUpdate() =>
+		OfferUpdate(await Http.GetStringAsync(UpdateFeed), Updater.ShowUpdateDialog);
+
+	internal static bool OfferUpdate(string xml, Action<UpdateInfoEventArgs> showDialog)
 	{
-		AutoUpdater.ShowSkipButton = false;
-		AutoUpdater.ReportErrors = userAsked;
-		AutoUpdater.LetUserSelectRemindLater = false;
-		AutoUpdater.RemindLaterTimeSpan = RemindLaterFormat.Days;
-		AutoUpdater.RemindLaterAt = 1;
-		AutoUpdater.Start(UpdateFeed);
+		using var reader = new StringReader(xml);
+		if(new XmlSerializer(typeof(UpdateInfoEventArgs)).Deserialize(reader) is not UpdateInfoEventArgs update ||
+			!Version.TryParse(update.CurrentVersion, out var version) ||
+			!Uri.TryCreate(update.DownloadURL, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
+			throw new InvalidDataException("Invalid update version or download URL.");
+
+		update.InstalledVersion = AppVersion;
+		if(version <= update.InstalledVersion)
+			return false;
+
+		update.IsUpdateAvailable = true;
+		showDialog(update);
+		return true;
 	}
 #endif
 }
