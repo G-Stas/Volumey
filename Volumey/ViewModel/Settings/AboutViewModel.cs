@@ -52,7 +52,7 @@ public sealed partial class AboutViewModel : ObservableObject
 #endif
 
 	/// <summary>
-	/// What the update check found (Store build; the GitHub build's updater has its own window), empty otherwise
+	/// Status of the manual update check, empty when the updater handles the result
 	/// </summary>
 	[ObservableProperty]
 	public partial string UpdateStatus { get; private set; } = string.Empty;
@@ -75,10 +75,10 @@ public sealed partial class AboutViewModel : ObservableObject
 	[RelayCommand]
 	private async Task CheckForUpdates()
 	{
-#if(STORE)
 		SetUpdateStatus("About_Checking");
 		try
 		{
+#if(STORE)
 			if(await UpdateHelper.CheckIfUpdateIsAvailable())
 			{
 				SetUpdateStatus("About_UpdateInStore");
@@ -86,24 +86,15 @@ public sealed partial class AboutViewModel : ObservableObject
 			}
 			else
 				SetUpdateStatus("About_UpToDate");
-		}
-		catch(Exception e)
-		{
-			Logger.Error("Failed to check for an update", e);
-			SetUpdateStatus("About_UpdateFailed");
-		}
 #else
-		try
-		{
-			UpdateHelper.StartAutoUpdater(userAsked: true);
+			SetUpdateStatus(await UpdateHelper.CheckForGitHubUpdate() ? null : "About_UpToDate");
+#endif
 		}
 		catch(Exception e)
 		{
 			Logger.Error("Failed to check for an update", e);
 			SetUpdateStatus("About_UpdateFailed");
 		}
-		await Task.CompletedTask;
-#endif
 	}
 
 	private void SetUpdateStatus(string? key)

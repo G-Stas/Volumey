@@ -42,7 +42,7 @@ public sealed partial class MainView
 		}
 		try
 		{
-			UpdateHelper.StartAutoUpdater(userAsked: false);
+			UpdateHelper.StartAutoUpdater().Forget(Logger, "Failed to check for update");
 		}
 		catch(Exception e)
 		{
